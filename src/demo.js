@@ -3,6 +3,7 @@
 const express = require('express');
 const EVENT_GROUPS = require('./events');
 const { page, esc } = require('./views');
+const pay = require('./payments');
 
 const router = express.Router();
 const VENDOR = { name: "Ebiere's Kitchen", what: 'Event catering in Port Harcourt (sample vendor)' };
@@ -108,6 +109,74 @@ function quoteLines(v) {
   });
 }
 
+const HIDDEN = ['date', 'time', 'type', 'guests', 'venue', 'notes', 'cname', 'cphone', 'cemail'];
+function hiddenFields(v) {
+  return HIDDEN.map(k => `<input type="hidden" name="${k}" value="${esc(v[k])}">`).join('') +
+    v.services.map(id => `<input type="hidden" name="services" value="${esc(id)}">`).join('');
+}
+function payBlock(v, deposit, qs) {
+  const st = pay.status();
+  const preview = `<a class="btn wide light" href="/demo/confirmed?${esc(qs)}">Preview the confirmation screen</a>`;
+  if (st.paystack) {
+    return `${st.test ? '<p class="testpay">Test payments only. Use Paystack test cards; no real money moves.</p>' : ''}
+<form method="post" action="/demo/pay">${hiddenFields(v)}
+<label class="check"><input type="checkbox" name="agree" value="yes" required><span>I accept the quote and these terms</span></label>
+<button type="submit">Pay ${naira(deposit)} deposit</button></form>
+<p class="small center">Card, bank transfer or USSD through Paystack. The deposit goes to the vendor's own account.</p>
+${st.link ? `<p class="small center">Or <a href="${esc(st.link)}" target="_blank" rel="noopener">pay on the vendor's own payment page</a>.</p>` : ''}${preview}`;
+  }
+  if (st.link) {
+    return `<label class="check"><input type="checkbox" checked disabled><span>I accept the quote and these terms</span></label>
+<a class="btn wide" href="${esc(st.link)}" target="_blank" rel="noopener">Pay ${naira(deposit)} on the vendor's payment page</a>
+<p class="small center">This opens the vendor's own payment page. Enter ${naira(deposit)} there.</p>${preview}`;
+  }
+  return `<label class="check"><input type="checkbox" checked disabled><span>I accept the quote and these terms</span></label>
+<button type="button" disabled class="off">Pay ${naira(deposit)} deposit</button>
+<p class="small center">Deposits aren't switched on yet. This demo can't take any money.</p>${preview}`;
+}
+
+router.post('/pay', async (req, res) => {
+  const { v, d, err } = readRequest(req.body || {});
+  if (err) return res.status(400).send(requestForm(v, err));
+  if (req.body.agree !== 'yes') return res.status(400).send(page('Please accept the terms', '<p>Please tick that you accept the quote and terms before paying.</p><p><a href="/demo">Start again</a></p>'));
+  const total = quoteLines(v).reduce((a, l) => a + l.amount, 0); // worked out again here, never taken from the page
+  const deposit = Math.round(total / 2);
+  try {
+    const base = (process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+    const url = await pay.startDeposit({
+      email: v.cemail, amountNaira: deposit, callbackUrl: base + '/demo/paid',
+      meta: { vendor: VENDOR.name, event_date: v.date, event_type: v.type, guests: v.guests, total_naira: total, customer_name: v.cname, customer_phone: v.cphone }
+    });
+    res.redirect(303, url);
+  } catch (e) {
+    console.error('Deposit start failed:', e.message);
+    res.status(502).send(page('Payment could not start', '<p>The payment could not start just now. No money was taken. Please try again later.</p><p><a href="/demo">Back to the demo</a></p>'));
+  }
+});
+
+router.get('/paid', async (req, res) => {
+  try {
+    const r = await pay.verify(String(req.query.reference || req.query.trxref || ''));
+    if (!r.ok) return res.send(page('Payment not completed', '<p>The deposit was not completed, so the date is not booked yet.</p><p><a href="/demo">Back to the demo</a></p>'));
+    const m = r.meta;
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(m.event_date)) ? new Date(m.event_date + 'T00:00:00Z') : null;
+    const total = Number(m.total_naira) || 0;
+    const due = date ? new Date(date.getTime() - 7 * DAY) : null;
+    const short = x => x.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+    res.send(page('Your date is booked', `${r.test ? '<p class="testpay">Test payment. No real money moved.</p>' : ''}
+<section class="card">
+<div class="tick" aria-hidden="true">✓</div>
+<h1>Your date is booked</h1>
+<p>${esc(VENDOR.name)} will cater for you${date ? ' on ' + esc(fmt(date)) : ''}.</p>
+<ul class="pk"><li><span>Deposit paid<br><span class="small">Paystack receipt sent to your email</span></span><b>${naira(r.amountNaira)}</b></li>
+${total ? `<li><span>Balance<br><span class="small">${due ? 'Due ' + esc(short(due)) : ''}</span></span><b>${naira(total - r.amountNaira)}</b></li>` : ''}</ul>
+</section>${back('/', 'Back to the sign-up page')}`));
+  } catch (e) {
+    console.error('Deposit check failed:', e.message);
+    res.status(502).send(page('Could not check the payment', '<p>We could not check this payment just now. If money left your account, keep your Paystack receipt.</p>'));
+  }
+});
+
 router.post('/quote', (req, res) => {
   const { v, d, err } = readRequest(req.body || {});
   if (err) return res.status(400).send(requestForm(v, err));
@@ -134,10 +203,7 @@ router.post('/quote', (req, res) => {
 ${v.notes ? `<h3>Your requests</h3><p class="small">${esc(v.notes)}</p>` : ''}
 <h3>If plans change</h3>
 <p class="small">Move the date free until ${esc(short(moveFree))}. ${esc(halfBackText)}</p>
-<label class="check"><input type="checkbox" checked disabled><span>I accept the quote and these terms</span></label>
-<button type="button" disabled class="off">Pay ${naira(deposit)} deposit</button>
-<p class="small center">Deposits aren't available yet. This demo can't take any money.</p>
-<a class="btn wide light" href="/demo/confirmed?${esc(qs)}">Preview the confirmation screen</a>
+${payBlock(v, deposit, qs)}
 </section>
 ${back('/demo/request?date=' + esc(v.date), 'Change the request')}`));
 });
