@@ -1,0 +1,126 @@
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+function page(title, body) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${esc(title)}</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+<link rel="manifest" href="/static/manifest.webmanifest">
+<meta name="theme-color" content="#23308f">
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="brand">Event vendor app</span><span class="tag">Port Harcourt</span></div></header>
+<main class="wrap">${body}</main>
+<footer class="wrap foot">This app is not live yet. Nothing here costs money, and signing up does not create an account.</footer>
+</body>
+</html>`;
+}
+
+const TYPES = ['Caterer', 'Decorator', 'Makeup artist', 'Other'];
+const CONTACTS = ['Phone call', 'WhatsApp', 'Email'];
+
+function field(name, label, v, err, opts = {}) {
+  const type = opts.type || 'text';
+  return `<label class="field${err ? ' bad' : ''}">
+<span class="lab">${esc(label)}${opts.optional ? ' <em>(optional)</em>' : ''}</span>
+<input type="${type}" name="${name}" value="${esc(v)}"${opts.attrs || ''}>
+${opts.hint ? `<span class="hint">${esc(opts.hint)}</span>` : ''}
+${err ? `<span class="err">${esc(err)}</span>` : ''}
+</label>`;
+}
+
+function formPage({ values: v = {}, errors: e = {} }) {
+  const contactRadios = CONTACTS.map(t => `<label class="pill"><input type="radio" name="preferred_contact" value="${esc(t)}"${v.preferred_contact === t ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('');
+  const radios = TYPES.map(t => `<label class="pill"><input type="radio" name="vendor_type" value="${esc(t)}"${v.vendor_type === t ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('');
+  const body = `
+<section class="hero">
+<h1>Run your event bookings with less stress</h1>
+<p>I'm building a simple app for event vendors in Port Harcourt. It gives you your own booking page, quotes clients can accept on their phone, deposits to hold a date, and automatic reminders.</p>
+<p class="note">It isn't live yet. If you're a caterer, decorator or makeup artist, leave your details and I may ask for 15 minutes of your time to hear how you handle bookings today.</p>
+<ul class="feat">
+<li><b>Booking page:</b> clients see your packages and check a date.</li>
+<li><b>Quotes:</b> send a quote clients can accept from their phone.</li>
+<li><b>Deposits:</b> hold a date once a client accepts.</li>
+<li><b>Reminders:</b> clients get reminders before the event.</li>
+</ul>
+</section>
+${Object.keys(e).length ? '<p class="banner">Please check the boxes marked below.</p>' : ''}
+<form method="post" action="/" novalidate class="card">
+<h2>Register your interest</h2>
+${field('name', 'Your name', v.name, e.name, { attrs: ' required autocomplete="name"' })}
+${field('business_name', 'Business name', v.business_name, e.business_name, { optional: true, attrs: ' autocomplete="organization"' })}
+<fieldset class="field${e.vendor_type ? ' bad' : ''}"><legend class="lab">What do you do?</legend><div class="pills">${radios}</div>
+${e.vendor_type ? `<span class="err">${esc(e.vendor_type)}</span>` : ''}</fieldset>
+${field('vendor_type_other', 'If other, what do you do?', v.vendor_type_other, e.vendor_type_other, { optional: true })}
+${field('phone', 'Phone number', v.phone, e.phone, { type: 'tel', attrs: ' required autocomplete="tel" inputmode="tel"' })}
+<label class="check"><input type="checkbox" name="whatsapp_same" value="yes"${v.whatsapp_same ? ' checked' : ''}><span>My WhatsApp is on this same number.</span></label>
+${field('whatsapp', 'WhatsApp number, if different', v.whatsapp_same ? '' : v.whatsapp, e.whatsapp, { type: 'tel', optional: true, attrs: ' inputmode="tel"' })}
+${field('email', 'Email', v.email, e.email, { type: 'email', optional: true, attrs: ' autocomplete="email"' })}
+<fieldset class="field${e.preferred_contact ? ' bad' : ''}"><legend class="lab">How should I contact you?</legend><div class="pills">${contactRadios}</div>
+${e.preferred_contact ? `<span class="err">${esc(e.preferred_contact)}</span>` : ''}</fieldset>
+${field('instagram', 'Instagram handle', v.instagram, e.instagram, { optional: true, hint: 'For example @yourbusiness' })}
+<label class="field"><span class="lab">What would help your business most? <em>(optional)</em></span>
+<textarea name="helps_most" rows="4" maxlength="1500">${esc(v.helps_most)}</textarea>
+<span class="hint">For example: chasing deposits, double bookings, clients who forget the date.</span></label>
+<label class="check"><input type="checkbox" name="open_to_chat" value="yes"${v.open_to_chat ? ' checked' : ''}><span>I'm happy to have a 15-minute chat about how I handle bookings.</span></label>
+<label class="check${e.consent ? ' bad' : ''}"><input type="checkbox" name="consent" value="yes"${v.consent ? ' checked' : ''}><span>You can contact me about this app test. My details are used only for that and are not shared.</span></label>
+${e.consent ? `<span class="err">${esc(e.consent)}</span>` : ''}
+<label class="hp" aria-hidden="true">Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+<button type="submit">Send my details</button>
+<p class="small">No payment, no account and no launch date. This is only to learn what vendors need.</p>
+</form>`;
+  return page('Event vendors in Port Harcourt: register your interest', body);
+}
+
+function thanksPage() {
+  return page('Thank you', `<section class="card done"><h1>Thank you</h1><p>Your details are in. If you said yes to a chat, I'll reach out to find a time that suits you.</p><p class="small">The app isn't live yet, and nothing here costs money.</p></section>`);
+}
+
+// Nigerian numbers to international digits for wa.me and tel: links.
+function intl(n) {
+  let d = String(n || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.length === 11 && d.startsWith('0')) d = '234' + d.slice(1);
+  if (d.length === 10 && !d.startsWith('0')) d = '234' + d;
+  return d;
+}
+
+function adminPage(rows) {
+  const count = t => rows.filter(r => r.vendor_type === t).length;
+  const chat = rows.filter(r => r.open_to_chat).length;
+  const tr = rows.map(r => {
+    const tel = intl(r.phone), wa = intl(r.whatsapp);
+    const btns = [
+      tel ? `<a class="act" data-kind="tel" data-to="+${esc(tel)}" href="tel:+${esc(tel)}">Call</a>` : '',
+      wa ? `<a class="act" data-kind="wa" data-to="${esc(wa)}" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : '',
+      r.email ? `<a class="act" data-kind="mail" data-to="${esc(r.email)}" href="mailto:${esc(r.email)}">Email</a>` : ''
+    ].join('');
+    return `<tr><td>${esc(new Date(r.created_at).toISOString().slice(0, 10))}</td>
+<td>${esc(r.name)}${r.business_name ? '<br><span class="small">' + esc(r.business_name) + '</span>' : ''}</td>
+<td>${esc(r.vendor_type === 'Other' && r.vendor_type_other ? 'Other: ' + r.vendor_type_other : r.vendor_type)}</td>
+<td>Phone ${esc(r.phone)}${r.whatsapp ? '<br>WhatsApp ' + esc(r.whatsapp) : ''}${r.email ? '<br>' + esc(r.email) : ''}${r.instagram ? '<br>@' + esc(r.instagram) : ''}${r.preferred_contact ? '<br><b>Prefers ' + esc(r.preferred_contact) + '</b>' : ''}<div class="acts">${btns}</div></td>
+<td>${r.open_to_chat ? 'Yes' : 'No'}</td><td>${esc(r.helps_most)}</td></tr>`;
+  }).join('');
+  return page('Vendor sign-ups (owner view)', `<section class="card wide">
+<h1>Vendor sign-ups</h1>
+<p><b>${rows.length}</b> in total: ${count('Caterer')} caterers, ${count('Decorator')} decorators, ${count('Makeup artist')} makeup artists, ${count('Other')} other. ${chat} open to a chat.</p>
+<p><a class="btn" href="/admin/export.csv">Download as CSV</a></p>
+<label class="field"><span class="lab">Message to start with <em>(optional)</em></span>
+<textarea id="msg" rows="4" placeholder="Paste the message you approved. The WhatsApp and Email buttons open your own app with it filled in. Nothing is sent until you press send there."></textarea>
+<span class="hint">Use {name} where the vendor's name should go. Kept only in this browser.</span></label>
+<div class="scroll"><table><thead><tr><th>Signed up</th><th>Name</th><th>Type</th><th>Contact</th><th>Chat?</th><th>What would help most</th></tr></thead><tbody>${tr || '<tr><td colspan="6">No sign-ups yet.</td></tr>'}</tbody></table></div>
+</section>
+<script src="/static/admin.js"></script>`);
+}
+
+module.exports = { page, formPage, thanksPage, adminPage, esc };
