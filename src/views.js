@@ -62,7 +62,7 @@ function formPage({ values: v = {}, errors: e = {} }) {
 </section>
 ${Object.keys(e).length ? '<p class="banner">Please check the boxes marked below.</p>' : ''}
 <form method="post" action="/" novalidate class="card">
-<h2>Register your interest</h2>
+<h2>Register your business</h2>
 ${field('name', 'Your name', v.name, e.name, { attrs: ' required autocomplete="name"' })}
 ${field('business_name', 'Business name', v.business_name, e.business_name, { optional: true, attrs: ' autocomplete="organization"' })}
 <fieldset class="field${e.vendor_type ? ' bad' : ''}"><legend class="lab">What do you do?</legend><div class="pills">${radios}</div>
@@ -89,7 +89,7 @@ ${e.consent ? `<span class="err">${esc(e.consent)}</span>` : ''}
 <button type="submit">Send my details</button>
 <p class="small">No payment, no account and no launch date. This is only to learn what vendors need.</p>
 </form>`;
-  return page('Event vendors in Port Harcourt: register your interest', body);
+  return page('Event vendors in Port Harcourt: register your business', body);
 }
 
 function thanksPage() {

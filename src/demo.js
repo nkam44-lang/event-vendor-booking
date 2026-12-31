@@ -225,7 +225,7 @@ router.get('/confirmed', (req, res) => {
 <h3>What happens next</h3>
 <p class="small">The receipt goes to your phone and email. You'll get a reminder three days before the balance is due. Send your final guest count by ${esc(short(due))}.</p>
 </section>
-${back('/', 'Like what you see? Register your interest')}`));
+${back('/', 'Like what you see? Register your business')}`));
 });
 
 module.exports = router;
