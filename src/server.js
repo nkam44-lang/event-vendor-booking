@@ -4,7 +4,7 @@ const path = require('path');
 const { pool, init } = require('./db');
 const EVENT_GROUPS = require('./events');
 const ALL_EVENTS = new Set(EVENT_GROUPS.flatMap(g => g[1]));
-const { page, formPage, thanksPage, adminPage } = require('./views');
+const { page, formPage, thanksPage, adminPage, subsPage } = require('./views');
 
 const app = express();
 app.disable('x-powered-by');
@@ -34,6 +34,29 @@ function limited(ip) {
 
 app.get('/favicon.ico', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'favicon.ico')));
 app.use('/demo', require('./demo'));
+app.use('/vendor', require('./vendor'));
+
+// Paystack sends renewals, failed payments and cancellations here.
+app.post('/paystack/webhook', express.raw({ type: '*/*', limit: '200kb' }), async (req, res) => {
+  const pay = require('./payments');
+  if (!pay.webhookOk(req.body, req.get('x-paystack-signature'))) return res.status(401).end();
+  res.status(200).end();
+  if (!pool) return;
+  try {
+    const ev = JSON.parse(req.body.toString('utf8'));
+    const d = ev.data || {};
+    const cust = d.customer && d.customer.customer_code;
+    if (!cust) return;
+    if (ev.event === 'charge.success' && d.plan && d.plan.plan_code) {
+      const r = await pool.query("UPDATE vendor_subscriptions SET level = 'pro', status = 'active', next_billing = (CURRENT_DATE + 30), updated_at = now() WHERE paystack_customer = $1 RETURNING demo_id", [cust]);
+      if (r.rows[0] && d.reference) await pool.query('INSERT INTO vendor_subscription_payments (demo_id, reference, amount_naira, is_test) VALUES ($1,$2,$3,$4) ON CONFLICT (reference) DO NOTHING', [r.rows[0].demo_id, String(d.reference), Math.round((d.amount || 0) / 100), d.domain !== 'live']);
+    } else if (ev.event === 'invoice.payment_failed') {
+      await pool.query("UPDATE vendor_subscriptions SET status = 'past_due', updated_at = now() WHERE paystack_customer = $1", [cust]);
+    } else if (ev.event === 'subscription.disable' || ev.event === 'subscription.not_renew') {
+      await pool.query("UPDATE vendor_subscriptions SET status = 'cancelled', updated_at = now() WHERE paystack_customer = $1", [cust]);
+    }
+  } catch (e) { console.error('Webhook:', e.message); }
+});
 app.get('/healthz', (req, res) => res.type('text').send('ok'));
 
 app.get('/', (req, res) => res.send(formPage({ values: {}, errors: {} })));
@@ -115,6 +138,15 @@ async function rows() {
 app.get('/admin', needAdmin, async (req, res) => {
   try { res.send(adminPage(await rows())); }
   catch (e) { console.error(e.message); res.status(500).send(page('Error', '<p>Could not load sign-ups.</p>')); }
+});
+
+app.get('/admin/subscriptions', needAdmin, async (req, res) => {
+  try {
+    const P = require('./plans');
+    const subs = (await pool.query('SELECT * FROM vendor_subscriptions ORDER BY created_at DESC LIMIT 500')).rows;
+    const pays = (await pool.query("SELECT COALESCE(SUM(amount_naira),0)::int AS total, COALESCE(SUM(amount_naira) FILTER (WHERE paid_at >= date_trunc('month', now())),0)::int AS month, COUNT(*)::int AS n FROM vendor_subscription_payments")).rows[0];
+    res.send(subsPage(subs, pays, P));
+  } catch (e) { console.error(e.message); res.status(500).send(page('Error', '<p>Could not load subscriptions.</p>')); }
 });
 
 app.get('/admin/export.csv', needAdmin, async (req, res) => {

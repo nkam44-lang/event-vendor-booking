@@ -2,7 +2,7 @@ const { Pool } = require('pg');
 
 const url = process.env.DATABASE_URL;
 const pool = url
-  ? new Pool({ connectionString: url, ssl: { rejectUnauthorized: false }, max: 5 })
+  ? new Pool({ connectionString: url, ssl: /sslmode=disable|@localhost|host=\/tmp/.test(url) ? false : { rejectUnauthorized: false }, max: 5 })
   : null;
 
 async function init() {
@@ -29,6 +29,33 @@ async function init() {
   await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS preferred_contact TEXT');
   await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS events TEXT[]');
   await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS events_other TEXT');
+  // Vendor-side demo: subscription records. All rows are test data during the demand test.
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS vendor_subscriptions (
+      id SERIAL PRIMARY KEY,
+      demo_id TEXT UNIQUE NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      business_name TEXT,
+      level TEXT NOT NULL DEFAULT 'free',
+      status TEXT NOT NULL DEFAULT 'none',
+      trial_ends DATE,
+      next_billing DATE,
+      email TEXT,
+      paystack_customer TEXT,
+      quotes_month TEXT,
+      quotes_used INT NOT NULL DEFAULT 0,
+      is_test BOOLEAN NOT NULL DEFAULT true
+    )`);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS vendor_subscription_payments (
+      id SERIAL PRIMARY KEY,
+      demo_id TEXT NOT NULL,
+      reference TEXT UNIQUE NOT NULL,
+      amount_naira INT NOT NULL,
+      paid_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      is_test BOOLEAN NOT NULL DEFAULT true
+    )`);
   console.log('Database ready.');
 }
 

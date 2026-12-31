@@ -14,10 +14,19 @@ Payments are off until you set them. Get NCC clearance before you accept any rea
 - `VENDOR_PAYMENT_LINK`: optional `https://` link to the vendor's own payment page (for example a Paystack or Flutterwave payment page). Used as a second way to pay, or alone if no Paystack key is set.
 - `PUBLIC_URL`: optional, the page's public address, for the return link after payment.
 
+### Vendor subscriptions to you (vendor demo)
+Levels: **Free** (booking page and a few quotes a month), **Free trial** (every Pro tool for a set number of days, no card, nothing charged when it ends; it falls back to Free), **Pro** (every tool, unlimited quotes). Access is checked on the server for every tool.
+- `TRIAL_DAYS` (default 30), `PRO_PRICE_NAIRA` (default 7500, shown on screens; the charge itself comes from your Paystack plan), `FREE_QUOTES_PER_MONTH` (default 3).
+- `PAYSTACK_PRO_PLAN_CODE`: the `PLN_...` code of a monthly plan you make in your Paystack dashboard at the same price. Subscriptions stay off until this and `PAYSTACK_SECRET_KEY` are set, and live charges stay off unless `PAYMENTS_LIVE=true`.
+- In Paystack, set the webhook URL to `<your page address>/paystack/webhook` so renewals, failed payments and cancellations update the records.
+- `SESSION_SECRET`: optional, signs the vendor demo cookie.
+- Owner view of subscriptions: `/admin/subscriptions`.
+
 ## Pages
 - `/` sign-up form
 - `/admin` owner view (browser asks for a user name, any value, and the owner password). Each vendor has Call, WhatsApp and Email buttons that open your own phone or mail app; nothing is sent automatically.
 - `/admin/export.csv` all sign-ups as CSV
+- `/vendor` vendor demo: tools by level, free trial, subscription
 - `/demo` customer demo: booking page, quote request, quote and deposit, confirmation
 - `/healthz` health check
 

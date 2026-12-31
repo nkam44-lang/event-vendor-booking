@@ -68,3 +68,5 @@ button.off,button:disabled{opacity:.45;cursor:not-allowed}
 .tick{width:72px;height:72px;border-radius:50%;background:#167a53;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center;margin:10px 0}
 h3{font-size:16px;margin:14px 0 4px}
 .testpay{background:#fff4d6;border:1px dashed #c9971c;border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;margin:12px 0}
+.lock{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:999px;background:#ffe9e2;color:#8a2a12;font-weight:700;font-size:13px;white-space:nowrap}
+button.ghost{background:var(--pale);color:var(--indigo)}

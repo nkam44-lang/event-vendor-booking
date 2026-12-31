@@ -58,7 +58,7 @@ function formPage({ values: v = {}, errors: e = {} }) {
 <li><b>Deposits:</b> hold a date once a client accepts.</li>
 <li><b>Reminders:</b> clients get reminders before the event.</li>
 </ul>
-<a class="btn light" href="/demo">See how it works</a>
+<a class="btn light" href="/demo">See how it works</a> <a class="btn light" href="/vendor">Try the vendor side</a>
 </section>
 ${Object.keys(e).length ? '<p class="banner">Please check the boxes marked below.</p>' : ''}
 <form method="post" action="/" novalidate class="card">
@@ -126,7 +126,7 @@ function adminPage(rows) {
   return page('Vendor sign-ups (owner view)', `<section class="card wide">
 <h1>Vendor sign-ups</h1>
 <p><b>${rows.length}</b> in total: ${count('Caterer')} caterers, ${count('Decorator')} decorators, ${count('Makeup artist')} makeup artists, ${count('Other')} other. ${chat} open to a chat.</p>
-<p><a class="btn" href="/admin/export.csv">Download as CSV</a></p>
+<p><a class="btn" href="/admin/export.csv">Download as CSV</a> <a class="btn" href="/admin/subscriptions">Vendor subscriptions</a></p>
 <label class="field"><span class="lab">Message to start with <em>(optional)</em></span>
 <textarea id="msg" rows="4" placeholder="Paste the message you approved. The WhatsApp and Email buttons open your own app with it filled in. Nothing is sent until you press send there."></textarea>
 <span class="hint">Use {name} where the vendor's name should go. Kept only in this browser.</span></label>
@@ -137,4 +137,20 @@ function adminPage(rows) {
 <script src="/static/admin.js"></script>`);
 }
 
-module.exports = { page, formPage, thanksPage, adminPage, esc };
+function subsPage(subs, pays, P) {
+  const lv = subs.map(r => P.levelOf(r));
+  const n = k => lv.filter(x => x === k).length;
+  const naira = x => '₦' + Math.round(x).toLocaleString('en-NG');
+  const d = x => x ? new Date(x).toISOString().slice(0, 10) : '';
+  const rows = subs.map((r, i) => `<tr><td>${esc(d(r.created_at))}</td><td>${esc(r.business_name || '')}${r.email ? '<br><span class="small">' + esc(r.email) + '</span>' : ''}</td><td>${esc(P.LEVELS[lv[i]].name)}</td><td>${esc(r.status)}</td><td>${esc(d(r.trial_ends))}</td><td>${esc(d(r.next_billing))}</td><td>${r.is_test ? 'Test' : 'Real'}</td></tr>`).join('');
+  return page('Vendor subscriptions (owner view)', `<section class="card wide">
+<h1>Vendor subscriptions</h1>
+<p class="small">During the demand test every row comes from the vendor demo and is test data.</p>
+<p><b>${n('trial')}</b> on free trial, <b>${n('free')}</b> on Free, <b>${n('pro')}</b> on Pro.</p>
+<p>Subscription income: <b>${naira(pays.month)}</b> this month, <b>${naira(pays.total)}</b> in all, from ${pays.n} payments.</p>
+<div class="scroll"><table><thead><tr><th>Started</th><th>Vendor</th><th>Level</th><th>Status</th><th>Trial ends</th><th>Next payment</th><th>Data</th></tr></thead><tbody>${rows || '<tr><td colspan="7">None yet.</td></tr>'}</tbody></table></div>
+<p><a href="/admin">Back to sign-ups</a></p>
+</section>`);
+}
+
+module.exports = { page, formPage, thanksPage, adminPage, subsPage, esc };
