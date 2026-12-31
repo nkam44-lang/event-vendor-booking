@@ -50,8 +50,6 @@ function formPage({ values: v = {}, errors: e = {} }) {
   const body = `
 <section class="hero">
 <h1>Run your event bookings with less stress</h1>
-<p>I'm building a simple app for event vendors in Port Harcourt. It gives you your own booking page, quotes clients can accept on their phone, deposits to hold a date, and automatic reminders.</p>
-<p class="note">It isn't live yet. If you're a caterer, decorator or makeup artist, leave your details and I may ask for 15 minutes of your time to hear how you handle bookings today.</p>
 <ul class="feat">
 <li><b>Booking page:</b> clients see your packages and check a date.</li>
 <li><b>Quotes:</b> send a quote clients can accept from their phone.</li>
