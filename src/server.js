@@ -33,6 +33,7 @@ function limited(ip) {
 }
 
 app.get('/favicon.ico', (req, res) => res.sendFile(path.join(__dirname, '..', 'public', 'favicon.ico')));
+app.use('/demo', require('./demo'));
 app.get('/healthz', (req, res) => res.type('text').send('ok'));
 
 app.get('/', (req, res) => res.send(formPage({ values: {}, errors: {} })));

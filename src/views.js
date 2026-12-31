@@ -58,6 +58,7 @@ function formPage({ values: v = {}, errors: e = {} }) {
 <li><b>Deposits:</b> hold a date once a client accepts.</li>
 <li><b>Reminders:</b> clients get reminders before the event.</li>
 </ul>
+<a class="btn light" href="/demo">See how it works</a>
 </section>
 ${Object.keys(e).length ? '<p class="banner">Please check the boxes marked below.</p>' : ''}
 <form method="post" action="/" novalidate class="card">
