@@ -1,3 +1,4 @@
+const V = Date.now().toString(36); // changes on every deploy, so browsers fetch fresh styles
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -10,7 +11,7 @@ function page(title, body, current) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>${esc(title)}</title>
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css?v=${V}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/static/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
@@ -134,7 +135,7 @@ function adminPage(rows) {
 <select id="evfilter"><option value="">All events</option>${EVENT_GROUPS.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select></label>
 <div class="scroll"><table><thead><tr><th>Signed up</th><th>Name</th><th>Type</th><th>Contact</th><th>Events served</th><th>Chat?</th><th>What would help most</th></tr></thead><tbody>${tr || '<tr><td colspan="7">No sign-ups yet.</td></tr>'}</tbody></table></div>
 </section>
-<script src="/static/admin.js"></script>`);
+<script src="/static/admin.js?v=${V}"></script>`);
 }
 
 function subsPage(subs, pays, P) {
