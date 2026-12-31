@@ -19,7 +19,7 @@ app.use((req, res, next) => {
 });
 
 const TYPES = ['Caterer', 'Decorator', 'Makeup artist', 'Other'];
-const CONTACTS = ['Phone call', 'WhatsApp', 'Email'];
+const CONTACTS = ['Phone call', 'SMS', 'WhatsApp', 'Email'];
 const clean = (v, max) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 
 // Very small in-memory rate limit: 5 sign-ups per IP per hour.

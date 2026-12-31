@@ -27,7 +27,7 @@ function page(title, body) {
 
 const EVENT_GROUPS = require('./events');
 const TYPES = ['Caterer', 'Decorator', 'Makeup artist', 'Other'];
-const CONTACTS = ['Phone call', 'WhatsApp', 'Email'];
+const CONTACTS = ['Phone call', 'SMS', 'WhatsApp', 'Email'];
 
 function field(name, label, v, err, opts = {}) {
   const type = opts.type || 'text';
@@ -111,6 +111,7 @@ function adminPage(rows) {
     const tel = intl(r.phone), wa = intl(r.whatsapp);
     const btns = [
       tel ? `<a class="act" data-kind="tel" data-to="+${esc(tel)}" href="tel:+${esc(tel)}">Call</a>` : '',
+      tel ? `<a class="act" data-kind="sms" data-to="+${esc(tel)}" href="sms:+${esc(tel)}">SMS</a>` : '',
       wa ? `<a class="act" data-kind="wa" data-to="${esc(wa)}" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : '',
       r.email ? `<a class="act" data-kind="mail" data-to="${esc(r.email)}" href="mailto:${esc(r.email)}">Email</a>` : ''
     ].join('');
@@ -126,7 +127,7 @@ function adminPage(rows) {
 <p><b>${rows.length}</b> in total: ${count('Caterer')} caterers, ${count('Decorator')} decorators, ${count('Makeup artist')} makeup artists, ${count('Other')} other. ${chat} open to a chat.</p>
 <p><a class="btn" href="/admin/export.csv">Download as CSV</a> <a class="btn" href="/admin/subscriptions">Vendor subscriptions</a></p>
 <label class="field"><span class="lab">Message to start with <em>(optional)</em></span>
-<textarea id="msg" rows="4" placeholder="Paste the message you approved. The WhatsApp and Email buttons open your own app with it filled in. Nothing is sent until you press send there."></textarea>
+<textarea id="msg" rows="4" placeholder="Paste the message you approved. The SMS, WhatsApp and Email buttons open your own app with it filled in. Nothing is sent until you press send there."></textarea>
 <span class="hint">Use {name} where the vendor's name should go. Kept only in this browser.</span></label>
 <label class="field"><span class="lab">Show vendors who serve</span>
 <select id="evfilter"><option value="">All events</option>${EVENT_GROUPS.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select></label>
