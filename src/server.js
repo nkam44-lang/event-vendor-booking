@@ -2,6 +2,8 @@ const express = require('express');
 const crypto = require('crypto');
 const path = require('path');
 const { pool, init } = require('./db');
+const EVENT_GROUPS = require('./events');
+const ALL_EVENTS = new Set(EVENT_GROUPS.flatMap(g => g[1]));
 const { page, formPage, thanksPage, adminPage } = require('./views');
 
 const app = express();
@@ -47,6 +49,8 @@ app.post('/', async (req, res) => {
     whatsapp: clean(b.whatsapp, 40),
     whatsapp_same: b.whatsapp_same === 'yes',
     preferred_contact: clean(b.preferred_contact, 20),
+    events: [].concat(b.events || []).map(x => clean(x, 120)).filter(x => ALL_EVENTS.has(x)).slice(0, 120),
+    events_other: clean(b.events_other, 300),
     email: clean(b.email, 160),
     instagram: clean(b.instagram, 80),
     helps_most: clean(b.helps_most, 1500),
@@ -72,10 +76,10 @@ app.post('/', async (req, res) => {
   if (!pool) return res.status(503).send(page('Not ready yet', '<p>This page is not ready to save sign-ups yet. Please try again later.</p>'));
   try {
     await pool.query(
-      `INSERT INTO vendor_signups (name, business_name, vendor_type, vendor_type_other, phone, email, instagram, helps_most, open_to_chat, consent, whatsapp, preferred_contact)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+      `INSERT INTO vendor_signups (name, business_name, vendor_type, vendor_type_other, phone, email, instagram, helps_most, open_to_chat, consent, whatsapp, preferred_contact, events, events_other)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
       [v.name, v.business_name || null, v.vendor_type, v.vendor_type === 'Other' ? v.vendor_type_other : null,
-       v.phone, v.email || null, v.instagram.replace(/^@+/, '') || null, v.helps_most || null, v.open_to_chat, true, v.whatsapp || null, v.preferred_contact]
+       v.phone, v.email || null, v.instagram.replace(/^@+/, '') || null, v.helps_most || null, v.open_to_chat, true, v.whatsapp || null, v.preferred_contact, v.events, v.events_other || null]
     );
     res.send(thanksPage());
   } catch (e) {
@@ -113,9 +117,9 @@ app.get('/admin', needAdmin, async (req, res) => {
 });
 
 app.get('/admin/export.csv', needAdmin, async (req, res) => {
-  const cols = ['id', 'created_at', 'name', 'business_name', 'vendor_type', 'vendor_type_other', 'phone', 'whatsapp', 'email', 'instagram', 'preferred_contact', 'helps_most', 'open_to_chat'];
+  const cols = ['id', 'created_at', 'name', 'business_name', 'vendor_type', 'vendor_type_other', 'phone', 'whatsapp', 'email', 'instagram', 'preferred_contact', 'events', 'events_other', 'helps_most', 'open_to_chat'];
   const esc = x => {
-    let s = x == null ? '' : (x instanceof Date ? x.toISOString() : String(x));
+    let s = x == null ? '' : (x instanceof Date ? x.toISOString() : Array.isArray(x) ? x.join('; ') : String(x));
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // stop spreadsheet formulas
     return '"' + s.replace(/"/g, '""') + '"';
   };

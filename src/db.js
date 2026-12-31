@@ -27,6 +27,8 @@ async function init() {
     )`);
   await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS whatsapp TEXT');
   await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS preferred_contact TEXT');
+  await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS events TEXT[]');
+  await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS events_other TEXT');
   console.log('Database ready.');
 }
 

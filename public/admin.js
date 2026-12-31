@@ -14,3 +14,14 @@
     if (kind === 'mail') a.href = 'mailto:' + to + '?subject=' + encodeURIComponent('Event vendor app') + '&body=' + encodeURIComponent(text);
   });
 })();
+(function () {
+  var f = document.getElementById('evfilter');
+  if (!f) return;
+  f.addEventListener('change', function () {
+    var want = f.value;
+    document.querySelectorAll('tbody tr[data-events]').forEach(function (tr) {
+      var list = (tr.getAttribute('data-events') || '').split('|');
+      tr.style.display = !want || list.indexOf(want) >= 0 ? '' : 'none';
+    });
+  });
+})();

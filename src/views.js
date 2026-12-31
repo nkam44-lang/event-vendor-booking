@@ -25,6 +25,7 @@ function page(title, body) {
 </html>`;
 }
 
+const EVENT_GROUPS = require('./events');
 const TYPES = ['Caterer', 'Decorator', 'Makeup artist', 'Other'];
 const CONTACTS = ['Phone call', 'WhatsApp', 'Email'];
 
@@ -40,6 +41,11 @@ ${err ? `<span class="err">${esc(err)}</span>` : ''}
 
 function formPage({ values: v = {}, errors: e = {} }) {
   const contactRadios = CONTACTS.map(t => `<label class="pill"><input type="radio" name="preferred_contact" value="${esc(t)}"${v.preferred_contact === t ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('');
+  const picked = new Set(v.events || []);
+  const eventBoxes = EVENT_GROUPS.map(([g, list], i) => {
+    const n = list.filter(x => picked.has(x)).length;
+    return `<details class="grp"${n || i === 0 ? ' open' : ''}><summary>${esc(g)}${n ? ` <span class="cnt">${n} ticked</span>` : ''}</summary><div class="evs">${list.map(x => `<label class="ev"><input type="checkbox" name="events" value="${esc(x)}"${picked.has(x) ? ' checked' : ''}><span>${esc(x)}</span></label>`).join('')}</div></details>`;
+  }).join('');
   const radios = TYPES.map(t => `<label class="pill"><input type="radio" name="vendor_type" value="${esc(t)}"${v.vendor_type === t ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('');
   const body = `
 <section class="hero">
@@ -68,6 +74,10 @@ ${field('email', 'Email', v.email, e.email, { type: 'email', optional: true, att
 <fieldset class="field${e.preferred_contact ? ' bad' : ''}"><legend class="lab">How should I contact you?</legend><div class="pills">${contactRadios}</div>
 ${e.preferred_contact ? `<span class="err">${esc(e.preferred_contact)}</span>` : ''}</fieldset>
 ${field('instagram', 'Instagram handle', v.instagram, e.instagram, { optional: true, hint: 'For example @yourbusiness' })}
+<fieldset class="field"><legend class="lab">Which events do you serve? <em>(tick all that apply)</em></legend>
+${eventBoxes}
+</fieldset>
+${field('events_other', 'Other events you serve', v.events_other, e.events_other, { optional: true })}
 <label class="field"><span class="lab">What would help your business most? <em>(optional)</em></span>
 <textarea name="helps_most" rows="4" maxlength="1500">${esc(v.helps_most)}</textarea>
 <span class="hint">For example: chasing deposits, double bookings, clients who forget the date.</span></label>
@@ -105,11 +115,12 @@ function adminPage(rows) {
       wa ? `<a class="act" data-kind="wa" data-to="${esc(wa)}" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>` : '',
       r.email ? `<a class="act" data-kind="mail" data-to="${esc(r.email)}" href="mailto:${esc(r.email)}">Email</a>` : ''
     ].join('');
-    return `<tr><td>${esc(new Date(r.created_at).toISOString().slice(0, 10))}</td>
+    const evs = (r.events || []).concat(r.events_other ? ['Other: ' + r.events_other] : []);
+    return `<tr data-events="${esc((r.events || []).join('|'))}"><td>${esc(new Date(r.created_at).toISOString().slice(0, 10))}</td>
 <td>${esc(r.name)}${r.business_name ? '<br><span class="small">' + esc(r.business_name) + '</span>' : ''}</td>
 <td>${esc(r.vendor_type === 'Other' && r.vendor_type_other ? 'Other: ' + r.vendor_type_other : r.vendor_type)}</td>
 <td>Phone ${esc(r.phone)}${r.whatsapp ? '<br>WhatsApp ' + esc(r.whatsapp) : ''}${r.email ? '<br>' + esc(r.email) : ''}${r.instagram ? '<br>@' + esc(r.instagram) : ''}${r.preferred_contact ? '<br><b>Prefers ' + esc(r.preferred_contact) + '</b>' : ''}<div class="acts">${btns}</div></td>
-<td>${r.open_to_chat ? 'Yes' : 'No'}</td><td>${esc(r.helps_most)}</td></tr>`;
+<td>${evs.length ? esc(evs.join(', ')) : '<span class="small">Not given</span>'}</td><td>${r.open_to_chat ? 'Yes' : 'No'}</td><td>${esc(r.helps_most)}</td></tr>`;
   }).join('');
   return page('Vendor sign-ups (owner view)', `<section class="card wide">
 <h1>Vendor sign-ups</h1>
@@ -118,7 +129,9 @@ function adminPage(rows) {
 <label class="field"><span class="lab">Message to start with <em>(optional)</em></span>
 <textarea id="msg" rows="4" placeholder="Paste the message you approved. The WhatsApp and Email buttons open your own app with it filled in. Nothing is sent until you press send there."></textarea>
 <span class="hint">Use {name} where the vendor's name should go. Kept only in this browser.</span></label>
-<div class="scroll"><table><thead><tr><th>Signed up</th><th>Name</th><th>Type</th><th>Contact</th><th>Chat?</th><th>What would help most</th></tr></thead><tbody>${tr || '<tr><td colspan="6">No sign-ups yet.</td></tr>'}</tbody></table></div>
+<label class="field"><span class="lab">Show vendors who serve</span>
+<select id="evfilter"><option value="">All events</option>${EVENT_GROUPS.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select></label>
+<div class="scroll"><table><thead><tr><th>Signed up</th><th>Name</th><th>Type</th><th>Contact</th><th>Events served</th><th>Chat?</th><th>What would help most</th></tr></thead><tbody>${tr || '<tr><td colspan="7">No sign-ups yet.</td></tr>'}</tbody></table></div>
 </section>
 <script src="/static/admin.js"></script>`);
 }
