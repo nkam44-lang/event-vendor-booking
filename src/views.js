@@ -2,7 +2,7 @@ const esc = s => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-function page(title, body) {
+function page(title, body, current) {
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -18,7 +18,8 @@ function page(title, body) {
 <meta name="theme-color" content="#23308f">
 </head>
 <body>
-<header class="top"><div class="wrap"><span class="brand">Event vendor app</span><span class="tag">Port Harcourt</span></div></header>
+<header class="top"><div class="wrap"><span class="brand">Event vendor app</span><span class="tag">Port Harcourt</span></div>
+<nav class="wrap tabs" aria-label="Views"><a href="/">Vendor sign-up</a><a href="/customer">Customer view</a><a href="/vendor">Vendor view</a></nav></header>
 <main class="wrap">${body}</main>
 <footer class="wrap foot">This app is not live yet. Nothing here costs money, and signing up does not create an account.</footer>
 </body>
@@ -56,7 +57,7 @@ function formPage({ values: v = {}, errors: e = {} }) {
 <li><b>Deposits:</b> hold a date once a client accepts.</li>
 <li><b>Reminders:</b> clients get reminders before the event.</li>
 </ul>
-<a class="btn light" href="/demo">See how it works</a> <a class="btn light" href="/vendor">Try the vendor side</a>
+<div class="views"><a class="btn" href="/customer">Open the customer view</a> <a class="btn light" href="/vendor">Open the vendor view</a></div>
 </section>
 ${Object.keys(e).length ? '<p class="banner">Please check the boxes marked below.</p>' : ''}
 <form method="post" action="/" novalidate class="card">
