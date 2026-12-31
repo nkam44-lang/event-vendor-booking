@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Booking page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#23308f}a:hover{color:#161f63}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #ffffff; color: #171b3a; font: 400 15px/1.45 Figtree, system-ui, sans-serif; position: relative; overflow: hidden; display: flex; flex-direction: column">
+<svg role="img" aria-label="Drawing of a platter of jollof rice, plantain and chicken on indigo patterned cloth" viewBox="0 0 390 236" width="390" height="236" style="display: block; flex: none">
+<defs>
+<pattern id="adire" width="44" height="44" patternUnits="userSpaceOnUse"><g fill="none" stroke="#8f9be6" stroke-width="2"><circle cx="22" cy="22" r="15"></circle><circle cx="22" cy="22" r="8"></circle></g><circle cx="22" cy="22" r="2.5" fill="#c9d0fa"></circle><circle cx="0" cy="0" r="3" fill="#8f9be6"></circle><circle cx="44" cy="0" r="3" fill="#8f9be6"></circle><circle cx="0" cy="44" r="3" fill="#8f9be6"></circle><circle cx="44" cy="44" r="3" fill="#8f9be6"></circle></pattern>
+<linearGradient id="rice" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8f4d"></stop><stop offset="1" stop-color="#d9471f"></stop></linearGradient>
+</defs>
+<rect width="390" height="236" fill="#23308f"></rect>
+<rect width="390" height="236" fill="url(#adire)" opacity=".75"></rect>
+<ellipse cx="203" cy="152" rx="166" ry="78" fill="#141c5c" opacity=".7"></ellipse>
+<ellipse cx="195" cy="138" rx="164" ry="78" fill="#ffffff"></ellipse>
+<ellipse cx="195" cy="136" rx="140" ry="63" fill="#e4e7f5"></ellipse>
+<path d="M75 138C82 84 140 54 198 56C258 58 308 88 315 138C308 176 254 194 195 194C136 194 82 176 75 138Z" fill="url(#rice)"></path>
+<path d="M104 112C128 82 172 70 208 74" fill="none" stroke="#ffc08f" stroke-width="5" stroke-linecap="round"></path>
+<g fill="#ffd9b8"><ellipse cx="130" cy="150" rx="6" ry="2.4" transform="rotate(24 130 150)"></ellipse><ellipse cx="156" cy="170" rx="6" ry="2.4" transform="rotate(-18 156 170)"></ellipse><ellipse cx="112" cy="130" rx="6" ry="2.4" transform="rotate(-30 112 130)"></ellipse><ellipse cx="186" cy="96" rx="6" ry="2.4" transform="rotate(12 186 96)"></ellipse><ellipse cx="150" cy="108" rx="6" ry="2.4" transform="rotate(40 150 108)"></ellipse><ellipse cx="206" cy="178" rx="6" ry="2.4" transform="rotate(8 206 178)"></ellipse><ellipse cx="164" cy="136" rx="6" ry="2.4" transform="rotate(-12 164 136)"></ellipse></g>
+<g stroke="#b86a10" stroke-width="2"><ellipse cx="246" cy="164" rx="24" ry="13" fill="#ffc247" transform="rotate(-14 246 164)"></ellipse><ellipse cx="270" cy="148" rx="24" ry="13" fill="#ffd06b" transform="rotate(-24 270 148)"></ellipse><ellipse cx="286" cy="128" rx="22" ry="12" fill="#ffc247" transform="rotate(-38 286 128)"></ellipse></g>
+<path d="M192 112C196 84 232 74 252 92C268 107 258 128 238 132C226 134 214 132 204 142L186 158C180 164 172 156 177 149L190 132C193 126 191 120 192 112Z" fill="#8a3413"></path>
+<path d="M204 104C212 90 230 88 240 96" fill="none" stroke="#d98352" stroke-width="5" stroke-linecap="round"></path>
+</svg>
+<div style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<div>
+<h1 style="margin: 0; font: 700 28px/1.1 Outfit, system-ui, sans-serif">Ebiere's Kitchen</h1>
+<p style="margin: 5px 0 0; color: #50557a">Event catering in Port Harcourt</p>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #e7eafb; border-radius: 14px; padding: 12px 14px">
+<div><div style="font-weight: 700">Next free Saturday</div><div style="color: #3d4370; font-size: 14px">20 February 2027</div></div>
+<a href="Request.dc.html" style="min-height: 44px; display: flex; align-items: center; font-weight: 700">Check a date</a>
+</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between"><h2 style="margin: 0; font: 700 19px/1.2 Outfit, system-ui, sans-serif">Packages</h2><span style="color: #50557a; font-size: 14px">Price per guest</span></div>
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{packages}}" as="p" hint-placeholder-count="3">
+<button type="button" onClick="{{p.pick}}" aria-pressed="{{p.on}}" style="font: inherit; color: inherit; text-align: left; background: {{p.bg}}; border: 0; border-bottom: 1px solid #dcdff0; padding: 11px 10px; min-height: 64px; display: flex; justify-content: space-between; gap: 14px; cursor: pointer">
+<span><span style="display: block; font-weight: 700">{{p.name}}</span><span style="display: block; color: #50557a; font-size: 14px">{{p.what}}</span></span>
+<span style="font-weight: 700; white-space: nowrap">{{p.price}}</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="margin-top: auto; padding: 12px 20px 22px; border-top: 1px solid #dcdff0; background: #ffffff">
+<p style="margin: 0 0 10px; font-size: 14px; color: #50557a">A 50% deposit holds your date. You pay only after you accept a quote.</p>
+<a href="Request.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 14px; background: #c8361a; color: #ffffff; font-weight: 700; font-size: 17px; text-decoration: none">Request a quote</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { id: 0 }; }
+  renderVals() {
+    const list = [
+      ['Main meal', 'Jollof, fried rice and chicken', '₦4,500'],
+      ['Small chops', 'Puff-puff, samosa, spring roll', '₦1,200'],
+      ['Main meal and small chops', 'Both menus, served together', '₦5,700']
+    ];
+    return { packages: list.map((x, i) => ({ name: x[0], what: x[1], price: x[2], on: i === this.state.id, bg: i === this.state.id ? '#ffe9e2' : '#ffffff', pick: () => this.setState({ id: i }) })) };
+  }
+}
+</script>
+</body>
+</html>

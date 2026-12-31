@@ -1,0 +1,144 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-31T20:52:00Z"
+ },
+ "title": "Event vendor app",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "1 Booking page",
+   "is_interactive": true
+  },
+  "Request.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "2 Request a quote",
+   "is_interactive": true
+  },
+  "Quote.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "3 Quote and deposit",
+   "is_interactive": true
+  },
+  "Today.dc.html": {
+   "x": 0,
+   "y": 1220,
+   "w": 390,
+   "h": 844,
+   "title": "4 Today",
+   "is_interactive": true
+  },
+  "QuoteBuilder.dc.html": {
+   "x": 470,
+   "y": 1220,
+   "w": 390,
+   "h": 844,
+   "title": "5 Quote builder",
+   "is_interactive": true
+  },
+  "Booking.dc.html": {
+   "x": 940,
+   "y": 1220,
+   "w": 390,
+   "h": 844,
+   "title": "6 Booking record",
+   "is_interactive": true
+  },
+  "Calendar.dc.html": {
+   "x": 1410,
+   "y": 1220,
+   "w": 390,
+   "h": 844,
+   "title": "7 Calendar",
+   "is_interactive": true
+  },
+  "Reminders.dc.html": {
+   "x": 1880,
+   "y": 1220,
+   "w": 390,
+   "h": 844,
+   "title": "8 Reminders",
+   "is_interactive": true
+  },
+  "Pricing.dc.html": {
+   "x": 2350,
+   "y": 1220,
+   "w": 390,
+   "h": 844,
+   "title": "9 Plans and pricing",
+   "is_interactive": true
+  },
+  "Icon.dc.html": {
+   "x": 0,
+   "y": 2440,
+   "w": 1024,
+   "h": 1024,
+   "title": "App icon"
+  },
+  "IconSizes.dc.html": {
+   "x": 1104,
+   "y": 2440,
+   "w": 1024,
+   "h": 1024,
+   "title": "Icon at real sizes"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Request.dc.html",
+  "Quote.dc.html",
+  "Today.dc.html",
+  "QuoteBuilder.dc.html",
+  "Booking.dc.html",
+  "Calendar.dc.html",
+  "Reminders.dc.html",
+  "Pricing.dc.html",
+  "Icon.dc.html",
+  "IconSizes.dc.html"
+ ],
+ "notes": {
+  "t1": {
+   "x": 0,
+   "y": -240,
+   "text": "What the customer sees",
+   "kind": "title1",
+   "maxW": 1330
+  },
+  "t2": {
+   "x": 0,
+   "y": 980,
+   "text": "What the vendor sees",
+   "kind": "title1",
+   "maxW": 2740
+  },
+  "s1": {
+   "x": 1410,
+   "y": 0,
+   "w": 320,
+   "text": "All names, prices and dates are sample data. The same wedding booking runs through every screen.",
+   "fill": "blue"
+  },
+  "t3": {
+   "x": 0,
+   "y": 2200,
+   "text": "App icon",
+   "kind": "title1",
+   "maxW": 2128
+  }
+ },
+ "designSystems": []
+}

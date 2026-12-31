@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#23308f}a:hover{color:#161f63}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #ffffff; color: #171b3a; font: 400 15px/1.4 Figtree, system-ui, sans-serif; overflow: hidden; display: flex; flex-direction: column">
+
+<header style="background: #23308f; color: #ffffff; padding: 24px 20px 18px; flex: none"><h1 style="margin: 0; font: 700 26px/1.15 Outfit, system-ui, sans-serif">February 2027</h1><div style="color: #dfe3fb; margin-top: 4px">You take one event a day</div></header>
+<div style="padding: 16px 20px 0">
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center"><sc-for list="{{heads}}" as="h" hint-placeholder-count="7"><div style="font-size: 13px; font-weight: 600; color: #50557a; padding-bottom: 4px">{{h}}</div></sc-for><sc-for list="{{days}}" as="d" hint-placeholder-count="28"><button type="button" aria-pressed="{{d.on}}" aria-label="{{d.label}}" onClick="{{d.tap}}" style="height: 50px; border-radius: 12px; border: 2px solid {{d.ring}}; background: {{d.bg}}; color: {{d.ink}}; font: 600 16px Figtree, system-ui, sans-serif; cursor: pointer; padding: 0">{{d.n}}</button></sc-for></div>
+<div style="display: flex; gap: 16px; margin: 14px 0; font-size: 14px"><span style="display: flex; align-items: center; gap: 6px"><i style="width: 16px; height: 16px; border-radius: 5px; background: #c8361a"></i>Booked</span><span style="display: flex; align-items: center; gap: 6px"><i style="width: 16px; height: 16px; border-radius: 5px; background: #ffd6ca"></i>Quote sent</span><span style="display: flex; align-items: center; gap: 6px"><i style="width: 16px; height: 16px; border-radius: 5px; background: #cfd3e6"></i>Day off</span></div>
+<div aria-live="polite" style="background: #e7eafb; border-radius: 14px; padding: 14px 16px; min-height: 84px; box-sizing: border-box"><div style="font: 700 19px/1.15 Outfit, system-ui, sans-serif">{{title}}</div><div style="margin-top: 4px; color: #3d4370">{{info}}</div></div>
+<h2 style="margin: 18px 0 0; font: 700 18px/1.15 Outfit, system-ui, sans-serif">Booked this month</h2>
+<div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #dcdff0"><span>Saturday 6<span style="display: block; color: #50557a; font-size: 14px">Cookey naming ceremony</span></span><b style="white-space: nowrap">80 guests</b></div><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #dcdff0"><span>Saturday 13<span style="display: block; color: #50557a; font-size: 14px">Eze graduation party</span></span><b style="white-space: nowrap">150 guests</b></div><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #dcdff0"><span>Saturday 20<span style="display: block; color: #50557a; font-size: 14px">Briggs wedding</span></span><b style="white-space: nowrap">200 guests</b></div>
+</div><nav aria-label="Main" style="margin-top: auto; flex: none; display: flex; border-top: 1px solid #dcdff0; background: #ffffff"><a href="Today.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 16px; text-decoration: none; font-size: 13px; font-weight: 500; color: #50557a"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"></path></svg>Today</a><a href="Calendar.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 16px; text-decoration: none; font-size: 13px; font-weight: 700; color: #c8361a"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"></path></svg>Calendar</a><a href="Booking.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 16px; text-decoration: none; font-size: 13px; font-weight: 500; color: #50557a"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"></path></svg>Bookings</a><a href="Reminders.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 16px; text-decoration: none; font-size: 13px; font-weight: 500; color: #50557a"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"></path></svg>Reminders</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { s: 20 }; }
+  renderVals() {
+    const e = { 6: ['b', 'Cookey naming ceremony, 80 guests'], 13: ['b', 'Eze graduation party, 150 guests'], 20: ['b', 'Briggs wedding, 200 guests. Deposit paid.'], 27: ['q', 'Quote sent for a birthday. The date stays open until a deposit is paid.'], 14: ['o', 'You blocked this day off.'] };
+    const c = { b: ['#c8361a', '#ffffff'], q: ['#ffd6ca', '#171b3a'], o: ['#cfd3e6', '#171b3a'] }, w = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], s = this.state.s;
+    const say = n => e[n] ? e[n][1] : 'Free. Customers can request this date.';
+    return { heads: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], title: w[(s - 1) % 7] + ' ' + s + ' February', info: say(s),
+      days: Array.from({ length: 28 }, (_, i) => { const n = i + 1, k = e[n] ? c[e[n][0]] : ['#ffffff', '#171b3a']; return { n, bg: k[0], ink: k[1], on: n === s, ring: n === s ? '#171b3a' : (e[n] ? k[0] : '#dcdff0'), label: n + ' February, ' + say(n), tap: () => this.setState({ s: n }) }; }) };
+  }
+}
+</script>
+</body>
+</html>

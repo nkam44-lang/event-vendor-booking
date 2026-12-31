@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reminders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#23308f}a:hover{color:#161f63}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #ffffff; color: #171b3a; font: 400 15px/1.4 Figtree, system-ui, sans-serif; overflow: hidden; display: flex; flex-direction: column">
+
+<header style="background: #23308f; color: #ffffff; padding: 24px 20px 18px; flex: none"><h1 style="margin: 0; font: 700 26px/1.15 Outfit, system-ui, sans-serif">Reminders</h1><div style="color: #dfe3fb; margin-top: 4px">Sent on WhatsApp, or by SMS if that fails</div></header>
+<div style="padding: 8px 20px 0">
+<sc-for list="{{rules}}" as="r" hint-placeholder-count="6"><div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid #dcdff0"><span><b>{{r.n}}</b><span style="display: block; color: #50557a; font-size: 14px">{{r.d}}</span></span><button type="button" role="switch" aria-checked="{{r.on}}" aria-label="{{r.n}}" onClick="{{r.tap}}" style="width: 56px; height: 44px; border: 0; background: none; padding: 6px 0; cursor: pointer; flex: none"><span style="display: flex; justify-content: {{r.pos}}; width: 56px; height: 32px; box-sizing: border-box; padding: 4px; border-radius: 16px; background: {{r.bg}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: #ffffff"></span></span></button></div></sc-for>
+<h2 style="margin: 16px 0 8px; font: 700 18px/1.15 Outfit, system-ui, sans-serif">Ready to send</h2>
+<div style="background: #e7eafb; border-radius: 14px; padding: 14px"><p style="margin: 0 0 12px">Hello Chuka, your balance of ₦180,000 for Saturday 16 January is due today. You can pay with the link below. Thank you, Ebiere.</p>
+<div style="display: flex; gap: 10px"><button type="button" style="display: flex; align-items: center; justify-content: center; height: 48px; border: 0; border-radius: 14px; background: #e7eafb; color: #23308f; font: 700 15px Figtree, system-ui, sans-serif; text-decoration: none; cursor: pointer; flex: 1; background: #ffffff">Edit</button><button type="button" onClick="{{send}}" style="display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 14px; background: #c8361a; color: #ffffff; font: 700 17px Figtree, system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%; height: 48px; flex: 2; font-size: 15px">{{sendText}}</button></div></div>
+</div><nav aria-label="Main" style="margin-top: auto; flex: none; display: flex; border-top: 1px solid #dcdff0; background: #ffffff"><a href="Today.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 16px; text-decoration: none; font-size: 13px; font-weight: 500; color: #50557a"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"></path></svg>Today</a><a href="Calendar.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 16px; text-decoration: none; font-size: 13px; font-weight: 500; color: #50557a"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"></path></svg>Calendar</a><a href="Booking.dc.html" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 16px; text-decoration: none; font-size: 13px; font-weight: 500; color: #50557a"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"></path></svg>Bookings</a><a href="Reminders.dc.html" aria-current="page" style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 16px; text-decoration: none; font-size: 13px; font-weight: 700; color: #c8361a"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"></path></svg>Reminders</a></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { sent: false, on: [true, true, true, true, true, false] }; }
+  renderVals() {
+    const l = [['Quote not answered', 'After 2 days, then the day before it ends'], ['Balance due', '3 days before, and on the day'], ['Balance late', 'Every 2 days, and alerts you'], ['Final guest count', '10 days before the event'], ['Event tomorrow', 'To the customer and your team'], ['Ask for a review', '2 days after the event']];
+    return { sendText: this.state.sent ? 'Sent' : 'Send to Chuka', send: () => this.setState({ sent: true }),
+      rules: l.map((x, i) => { const v = this.state.on[i]; return { n: x[0], d: x[1], on: v, bg: v ? '#167a53' : '#747a9e', pos: v ? 'flex-end' : 'flex-start', tap: () => this.setState({ on: this.state.on.map((o, j) => j === i ? !o : o) }) }; }) };
+  }
+}
+</script>
+</body>
+</html>

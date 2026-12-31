@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quote builder</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#23308f}a:hover{color:#161f63}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #ffffff; color: #171b3a; font: 400 15px/1.4 Figtree, system-ui, sans-serif; overflow: hidden; display: flex; flex-direction: column">
+<header style="padding: 16px 20px 14px 10px; display: flex; align-items: center; gap: 4px; background: #23308f; color: #ffffff; flex: none">
+<a href="Today.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #ffffff"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div><h1 style="margin: 0; font: 700 21px/1.15 Outfit, system-ui, sans-serif">Quote for Ada Briggs</h1><div style="font-size: 14px; color: #dfe3fb">Wedding, Saturday 20 February</div></div></header>
+<div style="padding: 14px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="background: #fff3c9; color: #4d3a00; border-radius: 12px; padding: 10px 14px"><b>Allergy:</b> 10 guests need meals without nuts</div>
+<div style="display: flex; align-items: center; justify-content: space-between"><b style="font-size: 16px">Guests</b><div style="display: flex; align-items: center; gap: 12px"><button type="button" aria-label="Ten fewer guests" onClick="{{less}}" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #e7eafb; color: #23308f; font: 700 22px Figtree, system-ui, sans-serif; cursor: pointer">−</button><span aria-live="polite" style="min-width: 48px; text-align: center; font: 700 24px/1.15 Outfit, system-ui, sans-serif">{{guests}}</span><button type="button" aria-label="Ten more guests" onClick="{{more}}" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #e7eafb; color: #23308f; font: 700 22px Figtree, system-ui, sans-serif; cursor: pointer">+</button></div></div>
+<div style="border-top: 1px solid #dcdff0"><sc-for list="{{lines}}" as="l" hint-placeholder-count="4"><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #dcdff0"><span>{{l.n}}<span style="display: block; color: #50557a; font-size: 14px">{{l.d}}</span></span><b>{{l.v}}</b></div></sc-for>
+<button type="button" style="height: 44px; border: 0; background: none; padding: 0; color: #23308f; font: 700 15px Figtree, system-ui, sans-serif; cursor: pointer">Add an item</button></div>
+<div><div style="font-weight: 700; margin-bottom: 7px">Deposit to hold the date</div><div style="display: flex; gap: 8px"><sc-for list="{{deps}}" as="d" hint-placeholder-count="3"><button type="button" aria-pressed="{{d.on}}" onClick="{{d.tap}}" style="flex: 1; height: 44px; border-radius: 12px; border: 1px solid #23308f; background: {{d.bg}}; color: {{d.ink}}; font: 700 15px Figtree, system-ui, sans-serif; cursor: pointer">{{d.t}}</button></sc-for></div></div>
+<div style="background: #23308f; color: #ffffff; border-radius: 14px; padding: 13px 15px"><div style="display: flex; justify-content: space-between; font: 700 22px/1.15 Outfit, system-ui, sans-serif"><span>Total</span><span>{{total}}</span></div><div style="display: flex; justify-content: space-between; margin-top: 6px; color: #dfe3fb"><span>Deposit now</span><span>{{dep}}</span></div><div style="display: flex; justify-content: space-between; margin-top: 3px; color: #dfe3fb"><span>Balance by 13 February</span><span>{{bal}}</span></div></div>
+</div><div style="margin-top: auto; padding: 12px 20px 22px; border-top: 1px solid #dcdff0; display: flex; flex-direction: column; gap: 8px"><a href="Quote.dc.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 14px; background: #c8361a; color: #ffffff; font: 700 17px Figtree, system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%">Send on WhatsApp</a><div style="color: #50557a; font-size: 14px; text-align: center">Valid for 7 days. Your terms are attached.</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { g: 200, d: 50 }; }
+  renderVals() {
+    const { g, d } = this.state, m = n => '₦' + n.toLocaleString('en-NG'), sv = Math.ceil(g / 25);
+    const ls = [['Main meal', g + ' at ₦4,500', g * 4500], ['Small chops', g + ' at ₦1,200', g * 1200], ['Servers', sv + ' at ₦15,000, one per 25 guests', sv * 15000], ['Delivery and setup', 'GRA Phase 2', 40000]];
+    const t = ls.reduce((a, l) => a + l[2], 0), dep = t * d / 100;
+    return { guests: g, less: () => this.setState({ g: Math.max(20, g - 10) }), more: () => this.setState({ g: g + 10 }),
+      lines: ls.map(l => ({ n: l[0], d: l[1], v: m(l[2]) })), total: m(t), dep: m(dep), bal: m(t - dep),
+      deps: [30, 50, 70].map(x => ({ t: x + '%', on: x === d, bg: x === d ? '#23308f' : '#ffffff', ink: x === d ? '#ffffff' : '#23308f', tap: () => this.setState({ d: x }) })) };
+  }
+}
+</script>
+</body>
+</html>

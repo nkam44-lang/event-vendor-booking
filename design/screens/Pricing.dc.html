@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plans and pricing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Outfit:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#23308f}a:hover{color:#161f63}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #ffffff; color: #171b3a; font: 400 15px/1.4 Figtree, system-ui, sans-serif; overflow: hidden; display: flex; flex-direction: column">
+<header style="padding: 16px 20px 14px 10px; display: flex; align-items: center; gap: 4px; background: #23308f; color: #ffffff; flex: none">
+<a href="Today.dc.html" aria-label="Back" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #ffffff"><svg aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div><h1 style="margin: 0; font: 700 21px/1.15 Outfit, system-ui, sans-serif">Choose your plan</h1><div style="font-size: 14px; color: #dfe3fb">Your Pro trial ends in 12 days</div></div></header>
+<div style="padding: 16px 20px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; background: #e7eafb; border-radius: 14px; padding: 4px"><sc-for list="{{terms}}" as="t" hint-placeholder-count="2"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.tap}}" style="flex: 1; height: 44px; border: 0; border-radius: 11px; background: {{t.bg}}; color: {{t.ink}}; font: 700 15px Figtree, system-ui, sans-serif; cursor: pointer">{{t.n}}</button></sc-for></div>
+<sc-for list="{{plans}}" as="p" hint-placeholder-count="3"><button type="button" aria-pressed="{{p.on}}" onClick="{{p.tap}}" style="text-align: left; border: 2px solid {{p.ring}}; border-radius: 16px; background: {{p.bg}}; color: #171b3a; padding: 13px 15px; font: 400 15px/1.4 Figtree, system-ui, sans-serif; cursor: pointer; display: flex; flex-direction: column; gap: 5px"><span style="display: flex; justify-content: space-between; align-items: baseline; width: 100%"><span style="font: 700 20px/1.15 Outfit, system-ui, sans-serif">{{p.n}}</span><span><b style="font-size: 18px">{{p.price}}</b> <span style="color: #50557a; font-size: 14px">{{p.per}}</span></span></span><span style="color: #3d4370">{{p.what}}</span><span style="font-weight: 600; font-size: 14px; color: #23308f">{{p.note}}</span></button></sc-for>
+<div style="background: #ffe9e2; border-radius: 14px; padding: 12px 15px"><b>Let us set it up for you</b><div style="font-size: 14px; color: #3d4370">₦25,000 once. We load your menu, prices, photos and terms.</div></div>
+</div><div style="margin-top: auto; padding: 12px 20px 22px; border-top: 1px solid #dcdff0; display: flex; flex-direction: column; gap: 8px"><button type="button" style="display: flex; align-items: center; justify-content: center; height: 52px; border: 0; border-radius: 14px; background: #c8361a; color: #ffffff; font: 700 17px Figtree, system-ui, sans-serif; text-decoration: none; cursor: pointer; width: 100%">{{cta}}</button><div style="color: #50557a; font-size: 14px; text-align: center">Payment provider fees are separate. Cancel any time.</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { y: false, s: 1 }; }
+  renderVals() {
+    const { y, s } = this.state;
+    const l = [['Free', '₦0', '₦0', 'Booking page and up to 3 quotes a month', '₦1,000 for each paid booking'],
+      ['Pro', '₦7,500', '₦75,000', 'Unlimited quotes, deposits, calendar and automatic reminders', 'No fee per booking'],
+      ['Team', '₦20,000', '₦200,000', 'Everything in Pro, plus staff logins, profit tracking and several events a day', 'No fee per booking']];
+    return { cta: s ? 'Continue with ' + l[s][0] + ', ' + l[s][y ? 2 : 1] : 'Continue with Free',
+      terms: ['Monthly', 'Yearly, 2 months free'].map((n, i) => ({ n, on: y === !!i, bg: y === !!i ? '#23308f' : 'transparent', ink: y === !!i ? '#ffffff' : '#23308f', tap: () => this.setState({ y: !!i }) })),
+      plans: l.map((p, i) => ({ n: p[0], price: p[y ? 2 : 1], per: i ? (y ? 'a year' : 'a month') : '', what: p[3], note: p[4], on: i === s, ring: i === s ? '#c8361a' : '#dcdff0', bg: i === s ? '#fff6f3' : '#ffffff', tap: () => this.setState({ s: i }) })) };
+  }
+}
+</script>
+</body>
+</html>
