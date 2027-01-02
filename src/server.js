@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const path = require('path');
 const { pool, init } = require('./db');
 const EVENT_GROUPS = require('./events');
+const STATES = require('./states');
 const ALL_EVENTS = new Set(EVENT_GROUPS.flatMap(g => g[1]));
 const { page, formPage, thanksPage, adminPage, subsPage, privacyPage } = require('./views');
 
@@ -74,6 +75,8 @@ app.post('/', async (req, res) => {
     business_name: clean(b.business_name, 160),
     vendor_type: clean(b.vendor_type, 40),
     vendor_type_other: clean(b.vendor_type_other, 80),
+    state: clean(b.state, 40),
+    city: clean(b.city, 80),
     phone: clean(b.phone, 40),
     whatsapp: clean(b.whatsapp, 40),
     whatsapp_same: b.whatsapp_same === 'yes',
@@ -90,6 +93,7 @@ app.post('/', async (req, res) => {
   if (!v.name) errors.name = 'Please enter your name.';
   if (!TYPES.includes(v.vendor_type)) errors.vendor_type = 'Please choose what you do.';
   if (v.vendor_type === 'Other' && !v.vendor_type_other) errors.vendor_type_other = 'Please say what you do.';
+  if (!STATES.includes(v.state)) errors.state = 'Please choose the state you are based in.';
   const digits = v.phone.replace(/\D/g, '');
   if (digits.length < 10 || digits.length > 14) errors.phone = 'Please enter a phone or WhatsApp number, like 0803 123 4567.';
   if (v.whatsapp_same) v.whatsapp = v.phone;
@@ -105,10 +109,10 @@ app.post('/', async (req, res) => {
   if (!pool) return res.status(503).send(page('Not ready yet', '<p>This page is not ready to save sign-ups yet. Please try again later.</p>'));
   try {
     await pool.query(
-      `INSERT INTO vendor_signups (name, business_name, vendor_type, vendor_type_other, phone, email, instagram, helps_most, open_to_chat, consent, whatsapp, preferred_contact, events, events_other)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+      `INSERT INTO vendor_signups (name, business_name, vendor_type, vendor_type_other, phone, email, instagram, helps_most, open_to_chat, consent, whatsapp, preferred_contact, events, events_other, state, city)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
       [v.name, v.business_name || null, v.vendor_type, v.vendor_type === 'Other' ? v.vendor_type_other : null,
-       v.phone, v.email || null, v.instagram.replace(/^@+/, '') || null, v.helps_most || null, v.open_to_chat, true, v.whatsapp || null, v.preferred_contact, v.events, v.events_other || null]
+       v.phone, v.email || null, v.instagram.replace(/^@+/, '') || null, v.helps_most || null, v.open_to_chat, true, v.whatsapp || null, v.preferred_contact, v.events, v.events_other || null, v.state, v.city || null]
     );
     res.send(thanksPage());
   } catch (e) {
@@ -156,7 +160,7 @@ app.get('/admin/subscriptions', needAdmin, async (req, res) => {
 });
 
 app.get('/admin/export.csv', needAdmin, async (req, res) => {
-  const cols = ['id', 'created_at', 'name', 'business_name', 'vendor_type', 'vendor_type_other', 'phone', 'whatsapp', 'email', 'instagram', 'preferred_contact', 'events', 'events_other', 'helps_most', 'open_to_chat'];
+  const cols = ['id', 'created_at', 'name', 'business_name', 'vendor_type', 'vendor_type_other', 'state', 'city', 'phone', 'whatsapp', 'email', 'instagram', 'preferred_contact', 'events', 'events_other', 'helps_most', 'open_to_chat'];
   const esc = x => {
     let s = x == null ? '' : (x instanceof Date ? x.toISOString() : Array.isArray(x) ? x.join('; ') : String(x));
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // stop spreadsheet formulas

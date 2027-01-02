@@ -16,13 +16,16 @@
   });
 })();
 (function () {
-  var f = document.getElementById('evfilter');
-  if (!f) return;
-  f.addEventListener('change', function () {
-    var want = f.value;
+  var f = document.getElementById('evfilter'), sf = document.getElementById('statefilter');
+  if (!f && !sf) return;
+  function apply() {
+    var want = f ? f.value : '', st = sf ? sf.value : '';
     document.querySelectorAll('tbody tr[data-events]').forEach(function (tr) {
       var list = (tr.getAttribute('data-events') || '').split('|');
-      tr.style.display = !want || list.indexOf(want) >= 0 ? '' : 'none';
+      var okEv = !want || list.indexOf(want) >= 0, okSt = !st || tr.getAttribute('data-state') === st;
+      tr.style.display = okEv && okSt ? '' : 'none';
     });
-  });
+  }
+  if (f) f.addEventListener('change', apply);
+  if (sf) sf.addEventListener('change', apply);
 })();

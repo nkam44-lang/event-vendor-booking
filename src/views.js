@@ -19,7 +19,7 @@ function page(title, body, current) {
 <meta name="theme-color" content="#23308f">
 </head>
 <body>
-<header class="top"><div class="wrap"><span class="brand">Event vendor app</span><span class="tag">Port Harcourt</span></div>
+<header class="top"><div class="wrap"><span class="brand">Event vendor app</span><span class="tag">Nigeria</span></div>
 <nav class="wrap tabs" aria-label="Views"><a href="/">Vendor sign-up</a><a href="/customer">Customer view</a></nav></header>
 <main class="wrap">${body}</main>
 <footer class="wrap foot">This app is not live yet. Nothing here costs money, and signing up does not create an account. <a href="/privacy">Privacy notice</a></footer>
@@ -28,6 +28,7 @@ function page(title, body, current) {
 }
 
 const EVENT_GROUPS = require('./events');
+const STATES = require('./states');
 const TYPES = ['Caterer', 'Decorator', 'Makeup artist', 'Other'];
 const CONTACTS = ['Phone call', 'SMS', 'WhatsApp', 'Email'];
 
@@ -68,6 +69,10 @@ ${field('business_name', 'Business name', v.business_name, e.business_name, { op
 <fieldset class="field${e.vendor_type ? ' bad' : ''}"><legend class="lab">What do you do?</legend><div class="pills">${radios}</div>
 ${e.vendor_type ? `<span class="err">${esc(e.vendor_type)}</span>` : ''}</fieldset>
 ${field('vendor_type_other', 'If other, what do you do?', v.vendor_type_other, e.vendor_type_other, { optional: true })}
+<label class="field${e.state ? ' bad' : ''}"><span class="lab">Which state are you based in?</span>
+<select name="state" required><option value="">Choose your state</option>${STATES.map(x => `<option${v.state === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>
+${e.state ? `<span class="err">${esc(e.state)}</span>` : ''}</label>
+${field('city', 'City or area', v.city, e.city, { optional: true, hint: 'For example Port Harcourt, Ikeja or Wuse' })}
 ${field('phone', 'Phone number', v.phone, e.phone, { type: 'tel', attrs: ' required autocomplete="tel" inputmode="tel"' })}
 <label class="check"><input type="checkbox" name="whatsapp_same" value="yes"${v.whatsapp_same ? ' checked' : ''}><span>My WhatsApp is on this same number.</span></label>
 ${field('whatsapp', 'WhatsApp number, if different', v.whatsapp_same ? '' : v.whatsapp, e.whatsapp, { type: 'tel', optional: true, attrs: ' inputmode="tel"' })}
@@ -89,7 +94,7 @@ ${e.consent ? `<span class="err">${esc(e.consent)}</span>` : ''}
 <button type="submit">Send my details</button>
 <p class="small">No payment, no account and no launch date. This is only to learn what vendors need.</p>
 </form>`;
-  return page('Event vendors in Port Harcourt: register your business', body + vendorSection());
+  return page('Event vendors in Nigeria: register your business', body + vendorSection());
 }
 
 function vendorSection() {
@@ -137,9 +142,10 @@ function adminPage(rows) {
       r.email ? `<a class="act" data-kind="mail" data-to="${esc(r.email)}" href="mailto:${esc(r.email)}">Email</a>` : ''
     ].join('');
     const evs = (r.events || []).concat(r.events_other ? ['Other: ' + r.events_other] : []);
-    return `<tr data-events="${esc((r.events || []).join('|'))}"><td>${esc(new Date(r.created_at).toISOString().slice(0, 10))}</td>
+    return `<tr data-events="${esc((r.events || []).join('|'))}" data-state="${esc(r.state || '')}"><td>${esc(new Date(r.created_at).toISOString().slice(0, 10))}</td>
 <td>${esc(r.name)}${r.business_name ? '<br><span class="small">' + esc(r.business_name) + '</span>' : ''}</td>
 <td>${esc(r.vendor_type === 'Other' && r.vendor_type_other ? 'Other: ' + r.vendor_type_other : r.vendor_type)}</td>
+<td>${r.state ? esc(r.state) : '<span class="small">Not given</span>'}${r.city ? '<br><span class="small">' + esc(r.city) + '</span>' : ''}</td>
 <td>Phone ${esc(r.phone)}${r.whatsapp ? '<br>WhatsApp ' + esc(r.whatsapp) : ''}${r.email ? '<br>' + esc(r.email) : ''}${r.instagram ? '<br>@' + esc(r.instagram) : ''}${r.preferred_contact ? '<br><b>Prefers ' + esc(r.preferred_contact) + '</b>' : ''}<div class="acts">${btns}</div></td>
 <td>${evs.length ? esc(evs.join(', ')) : '<span class="small">Not given</span>'}</td><td>${r.open_to_chat ? 'Yes' : 'No'}</td><td>${esc(r.helps_most)}</td></tr>`;
   }).join('');
@@ -150,9 +156,11 @@ function adminPage(rows) {
 <label class="field"><span class="lab">Message to start with <em>(optional)</em></span>
 <textarea id="msg" rows="4" placeholder="Paste the message you approved. The SMS, WhatsApp and Email buttons open your own app with it filled in. Nothing is sent until you press send there."></textarea>
 <span class="hint">Use {name} where the vendor's name should go. Kept only in this browser.</span></label>
+<label class="field"><span class="lab">Show vendors in</span>
+<select id="statefilter"><option value="">All states</option>${STATES.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
 <label class="field"><span class="lab">Show vendors who serve</span>
 <select id="evfilter"><option value="">All events</option>${EVENT_GROUPS.map(([g, list]) => `<optgroup label="${esc(g)}">${list.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</optgroup>`).join('')}</select></label>
-<div class="scroll"><table><thead><tr><th>Signed up</th><th>Name</th><th>Type</th><th>Contact</th><th>Events served</th><th>Chat?</th><th>What would help most</th></tr></thead><tbody>${tr || '<tr><td colspan="7">No sign-ups yet.</td></tr>'}</tbody></table></div>
+<div class="scroll"><table><thead><tr><th>Signed up</th><th>Name</th><th>Type</th><th>Location</th><th>Contact</th><th>Events served</th><th>Chat?</th><th>What would help most</th></tr></thead><tbody>${tr || '<tr><td colspan="8">No sign-ups yet.</td></tr>'}</tbody></table></div>
 </section>
 <script src="/static/admin.js?v=${V}"></script>`);
 }
@@ -187,10 +195,10 @@ function privacyPage() {
 <p class="small">Last updated 2 January 2027. This notice explains how the Event vendor app handles personal details, in line with the Nigeria Data Protection Act 2023.</p>
 
 <h2>Who runs this app</h2>
-<p>The Event vendor app is run by ${op}, Port Harcourt, Rivers State, Nigeria. For anything about your details, email ${mail}.</p>
+<p>The Event vendor app is run by ${op}, Nigeria, for event vendors and their customers across the country. For anything about your details, email ${mail}.</p>
 
 <h2>What we collect</h2>
-<p><b>From vendors who register:</b> your name, business name, what you do, phone number, WhatsApp number, email, Instagram handle, how you'd like to be contacted, the events you serve, anything you tell us about your business, and whether you're happy to have a chat.</p>
+<p><b>From vendors who register:</b> your name, business name, what you do, your state and city or area, phone number, WhatsApp number, email, Instagram handle, how you'd like to be contacted, the events you serve, anything you tell us about your business, and whether you're happy to have a chat.</p>
 <p><b>From vendors who subscribe:</b> your business name, the email and phone number for receipts, your plan, and a record of each payment (amount, date and payment reference).</p>
 <p><b>From customers who request a quote:</b> your name, phone number and email, your event date, time, venue, guest count, the services you need, and any allergies or special requests you write down.</p>
 <p><b>When you pay:</b> card and bank details are entered on Paystack's pages, not ours. We never see or keep your card number or bank login. Paystack tells us only whether the payment went through.</p>

@@ -1,6 +1,6 @@
 # Vendor interest page
 
-A small "register your interest" page for Port Harcourt event vendors (caterers, decorators, makeup artists), for the event vendor app demand test. It takes no money, creates no accounts and promises no launch date.
+A small "register your interest" page for event vendors across Nigeria (caterers, decorators, makeup artists), for the event vendor app demand test. It takes no money, creates no accounts and promises no launch date.
 
 ## Settings on the host
 - `DATABASE_URL`: Postgres connection string (Neon database `vendor_interest`).

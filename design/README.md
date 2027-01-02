@@ -1,6 +1,6 @@
 # Event vendor app: design
 
-Design files for the event vendor app (booking page, quotes, deposits and reminders for Port Harcourt caterers, decorators and makeup artists).
+Design files for the event vendor app (booking page, quotes, deposits and reminders for caterers, decorators and makeup artists across Nigeria).
 
 ## icons/
 - `app-store-icon-1024.png`: Apple App Store icon, 1024 x 1024, no transparency, square corners (the store rounds them).

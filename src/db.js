@@ -29,6 +29,8 @@ async function init() {
   await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS preferred_contact TEXT');
   await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS events TEXT[]');
   await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS events_other TEXT');
+  await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS state TEXT');
+  await pool.query('ALTER TABLE vendor_signups ADD COLUMN IF NOT EXISTS city TEXT');
   // Vendor-side demo: subscription records. All rows are test data during the demand test.
   await pool.query(`
     CREATE TABLE IF NOT EXISTS vendor_subscriptions (

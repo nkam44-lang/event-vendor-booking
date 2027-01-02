@@ -2,7 +2,7 @@
   "name": "vendor-interest-page",
   "version": "1.0.0",
   "private": true,
-  "description": "Register-your-interest page for Port Harcourt event vendors (demand test). Takes no money.",
+  "description": "Register-your-interest page for event vendors across Nigeria (demand test). Takes no money.",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js"
