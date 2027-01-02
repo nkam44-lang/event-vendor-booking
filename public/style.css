@@ -75,3 +75,5 @@ button.ghost{background:var(--pale);color:var(--indigo)}
 .tabs a{color:#dfe3fb;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:10px 10px 0 0;white-space:nowrap}
 .tabs a:hover,.tabs a:focus{background:rgba(255,255,255,.12);color:#fff}
 .views{display:flex;gap:8px;flex-wrap:wrap}.views .btn{width:auto;flex:1 1 200px}
+.freetag{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:999px;background:#dff3ea;color:#0f5137;font-weight:700;font-size:13px;white-space:nowrap}
+#vendor-tools form{margin:12px 0}

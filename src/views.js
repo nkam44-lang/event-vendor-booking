@@ -20,7 +20,7 @@ function page(title, body, current) {
 </head>
 <body>
 <header class="top"><div class="wrap"><span class="brand">Event vendor app</span><span class="tag">Port Harcourt</span></div>
-<nav class="wrap tabs" aria-label="Views"><a href="/">Vendor sign-up</a><a href="/customer">Customer view</a><a href="/vendor">Vendor view</a></nav></header>
+<nav class="wrap tabs" aria-label="Views"><a href="/">Vendor sign-up</a><a href="/customer">Customer view</a></nav></header>
 <main class="wrap">${body}</main>
 <footer class="wrap foot">This app is not live yet. Nothing here costs money, and signing up does not create an account.</footer>
 </body>
@@ -58,7 +58,7 @@ function formPage({ values: v = {}, errors: e = {} }) {
 <li><b>Deposits:</b> hold a date once a client accepts.</li>
 <li><b>Reminders:</b> clients get reminders before the event.</li>
 </ul>
-<div class="views"><a class="btn" href="/customer">Open the customer view</a> <a class="btn light" href="/vendor">Open the vendor view</a></div>
+<div class="views"><a class="btn" href="/customer">Open the customer view</a> <a class="btn light" href="#vendor-tools">See your vendor tools</a></div>
 </section>
 ${Object.keys(e).length ? '<p class="banner">Please check the boxes marked below.</p>' : ''}
 <form method="post" action="/" novalidate class="card">
@@ -89,7 +89,26 @@ ${e.consent ? `<span class="err">${esc(e.consent)}</span>` : ''}
 <button type="submit">Send my details</button>
 <p class="small">No payment, no account and no launch date. This is only to learn what vendors need.</p>
 </form>`;
-  return page('Event vendors in Port Harcourt: register your business', body);
+  return page('Event vendors in Port Harcourt: register your business', body + vendorSection());
+}
+
+function vendorSection() {
+  const P = require('./plans');
+  const naira = n => '₦' + Math.round(n).toLocaleString('en-NG');
+  const rows = P.TOOLS.map(t => `<li><span><b>${esc(t.name)}</b><br><span class="small">${esc(t.what)}</span></span><span class="${t.level === 'pro' ? 'lock' : 'freetag'}">${t.level === 'pro' ? 'Pro' : 'Free'}</span></li>`).join('');
+  return `<section class="card" id="vendor-tools">
+<h2>Your vendor tools and plans</h2>
+<ul class="pk">
+<li><span><b>Free</b><br><span class="small">Booking page and ${P.FREE_QUOTES} quotes a month</span></span><b>₦0</b></li>
+<li><span><b>${P.TRIAL_DAYS}-day free trial</b><br><span class="small">Every Pro tool. No card needed, and nothing is charged when it ends</span></span><b>₦0</b></li>
+<li><span><b>Pro</b><br><span class="small">Every tool and unlimited quotes</span></span><b>${naira(P.PRO_PRICE)} a month</b></li>
+</ul>
+<h3>Tools</h3>
+<ul class="pk">${rows}</ul>
+<form method="post" action="/vendor/trial"><button type="submit">Start ${P.TRIAL_DAYS}-day free trial</button></form>
+<div class="views"><a class="btn light" href="/vendor">Open your vendor tools</a> <a class="btn light" href="/vendor/subscription">Manage subscription</a></div>
+<p class="small">This is a demo. It isn't a real account, nothing here signs you up, and payments are in test mode only.</p>
+</section>`;
 }
 
 function thanksPage() {

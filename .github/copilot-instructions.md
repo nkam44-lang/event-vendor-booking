@@ -4,7 +4,7 @@
 A demand-test web app for event vendors in Port Harcourt, Nigeria (caterers, decorators, makeup artists). It has three parts:
 - **Vendor sign-up** (`/`): vendors register their business, contact details (phone, SMS, WhatsApp, email), Instagram, and the Nigerian event types they serve (multi-select, `src/events.js`).
 - **Customer view** (`/customer`, which redirects to `/demo`): a demo with a sample vendor: booking page, quote request (date, venue, guests, services, allergies, customer name, phone and email), itemised quote with a 50% deposit and cancellation terms, confirmation. Nothing typed here is saved.
-- **Vendor view** (`/vendor`): a demo workspace per browser (signed cookie, no real account) with Free, Free trial and Pro levels and a Pro subscription.
+- **Vendor tools** (shown on the sign-up page under "Your vendor tools and plans"; full pages at `/vendor`): a demo workspace per browser (signed cookie, no real account) with Free, Free trial and Pro levels and a Pro subscription.
 - **Owner view** (`/admin`, `/admin/subscriptions`, `/admin/export.csv`): sign-ups with Call, SMS, WhatsApp and Email buttons, CSV export, subscription counts and income. Protected by HTTP basic auth with `ADMIN_PASSWORD`.
 
 ## Stack

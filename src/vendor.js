@@ -76,7 +76,7 @@ ${lv === 'free' && !rec.trial_ends ? `<form method="post" action="/vendor/trial"
 <ul class="pk">${tools}</ul>
 ${lv === 'free' ? `<p class="small">Quotes used this month: ${rec.quotes_used} of ${P.FREE_QUOTES}.</p>` : ''}
 </section>
-<p><a href="/">Back to the sign-up page</a></p>`));
+<p><a href="/">Back to Vendor sign-up</a></p>`));
 });
 
 router.post('/trial', async (req, res) => {
