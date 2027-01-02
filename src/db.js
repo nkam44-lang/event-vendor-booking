@@ -56,6 +56,20 @@ async function init() {
       paid_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       is_test BOOLEAN NOT NULL DEFAULT true
     )`);
+  await pool.query('ALTER TABLE vendor_subscriptions ADD COLUMN IF NOT EXISTS phone TEXT');
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS vendor_notifications (
+      id SERIAL PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      demo_id TEXT NOT NULL,
+      reference TEXT NOT NULL,
+      channel TEXT NOT NULL,
+      to_addr TEXT NOT NULL,
+      subject TEXT,
+      body TEXT NOT NULL,
+      status TEXT NOT NULL,
+      UNIQUE (reference, channel)
+    )`);
   console.log('Database ready.');
 }
 

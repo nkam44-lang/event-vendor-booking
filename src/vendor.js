@@ -7,6 +7,7 @@ const { pool } = require('./db');
 const { page, esc } = require('./views');
 const P = require('./plans');
 const pay = require('./payments');
+const notify = require('./notify');
 
 const router = express.Router();
 const SECRET = process.env.SESSION_SECRET || crypto.createHash('sha256').update('vendor-demo:' + (process.env.DATABASE_URL || crypto.randomBytes(16).toString('hex'))).digest('hex');
@@ -138,7 +139,9 @@ router.get('/subscription', (req, res) => {
   } else if (st.subscriptions) {
     action = `${st.test ? '<p class="testpay">Test mode. Use Paystack test cards; no real money moves.</p>' : ''}
 <form method="post" action="/vendor/subscription/start">
+<label class="field"><span class="lab">Business name</span><input type="text" name="business_name" required maxlength="160" value="${esc(rec.business_name && rec.business_name !== 'Sample vendor' ? rec.business_name : '')}"></label>
 <label class="field"><span class="lab">Email for receipts</span><input type="email" name="email" required maxlength="160" value="${esc(rec.email || '')}"></label>
+<label class="field"><span class="lab">Phone for SMS receipts <em>(optional)</em></span><input type="tel" name="phone" maxlength="40" inputmode="tel" value="${esc(rec.phone || '')}" placeholder="0803 123 4567"></label>
 <button type="submit">Subscribe to Pro, ${naira(P.PRO_PRICE)} a month</button></form>
 <p class="small">Card or bank transfer through Paystack. Cancel any time.</p>`;
   } else {
@@ -154,10 +157,14 @@ ${action}
 });
 
 router.post('/subscription/start', async (req, res) => {
-  const email = String((req.body || {}).email || '').trim().slice(0, 160);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).send(page('Check your email', '<p>Please enter a valid email address.</p><p><a href="/vendor/subscription">Back</a></p>'));
+  const b = req.body || {};
+  const email = String(b.email || '').trim().slice(0, 160);
+  const name = String(b.business_name || '').trim().slice(0, 160);
+  const phone = String(b.phone || '').trim().slice(0, 40);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !name) return res.status(400).send(page('Check your details', '<p>Please enter your business name and a valid email address.</p><p><a href="/vendor/subscription">Back</a></p>'));
+  if (phone && !notify.intl(phone)) return res.status(400).send(page('Check your phone number', '<p>Please enter a phone number like 0803 123 4567, or leave it empty.</p><p><a href="/vendor/subscription">Back</a></p>'));
   try {
-    await pool.query('UPDATE vendor_subscriptions SET email = $2, updated_at = now() WHERE demo_id = $1', [req.rec.demo_id, email]);
+    await pool.query('UPDATE vendor_subscriptions SET email = $2, business_name = $3, phone = $4, updated_at = now() WHERE demo_id = $1', [req.rec.demo_id, email, name, phone || null]);
     const base = (process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
     res.redirect(303, await pay.startSubscription({ email, callbackUrl: base + '/vendor/subscription/done', demoId: req.rec.demo_id }));
   } catch (e) {
@@ -172,7 +179,9 @@ router.get('/subscription/done', async (req, res) => {
     if (!r.ok || r.meta.demo_id !== req.rec.demo_id) return res.send(page('Not completed', '<p>The payment was not completed, so you are still on your current plan.</p><p><a href="/vendor/subscription">Back</a></p>'));
     const next = new Date(P.today().getTime() + 30 * 864e5);
     await pool.query("UPDATE vendor_subscriptions SET level = 'pro', status = 'active', next_billing = $2, paystack_customer = $3, updated_at = now() WHERE demo_id = $1", [req.rec.demo_id, iso(next), r.customer || null]);
-    await pool.query('INSERT INTO vendor_subscription_payments (demo_id, reference, amount_naira, is_test) VALUES ($1,$2,$3,$4) ON CONFLICT (reference) DO NOTHING', [req.rec.demo_id, String(req.query.reference || req.query.trxref), Math.round(r.amountNaira), r.test !== false]);
+    const ref = String(req.query.reference || req.query.trxref);
+    const ins = await pool.query('INSERT INTO vendor_subscription_payments (demo_id, reference, amount_naira, is_test) VALUES ($1,$2,$3,$4) ON CONFLICT (reference) DO NOTHING RETURNING paid_at', [req.rec.demo_id, ref, Math.round(r.amountNaira), r.test !== false]);
+    if (ins.rows[0]) await notify.paymentConfirmed({ demoId: req.rec.demo_id, ref, amount: r.amountNaira, paidAt: ins.rows[0].paid_at, renewal: next, isTest: r.test !== false });
     res.redirect(303, '/vendor/subscription');
   } catch (e) {
     console.error('Subscription check failed:', e.message);

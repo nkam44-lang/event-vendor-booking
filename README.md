@@ -22,6 +22,13 @@ Levels: **Free** (booking page and a few quotes a month), **Free trial** (every 
 - `SESSION_SECRET`: optional, signs the vendor demo cookie.
 - Owner view of subscriptions: `/admin/subscriptions`.
 
+### Payment confirmations to vendors
+After a Pro payment is verified (on return from Paystack or by a signed webhook), the vendor gets one email and, if they gave a phone, one SMS, once per payment. Every message is saved in `/admin/subscriptions`. Nothing is really sent unless `NOTIFY_LIVE=true`, the provider keys are set and the payment is not a test payment; otherwise it shows as "Preview, not sent".
+- `NOTIFY_LIVE`: leave unset (or `false`) while testing.
+- `RESEND_API_KEY`, `MAIL_FROM`: email through Resend (resend.com). `MAIL_FROM` must be an address on a domain you verify there.
+- `TERMII_API_KEY`, `TERMII_SENDER_ID`: SMS through Termii (termii.com), a Nigerian SMS service. The sender ID needs Termii's approval.
+- `APP_NAME` (default "Event vendor app"), `OWNER_NAME` (sign-off), `SUPPORT_PHONE` (WhatsApp number shown in the email).
+
 ## Pages
 - `/` sign-up form
 - `/admin` owner view (browser asks for a user name, any value, and the owner password). Each vendor has Call, WhatsApp and Email buttons that open your own phone or mail app; nothing is sent automatically.

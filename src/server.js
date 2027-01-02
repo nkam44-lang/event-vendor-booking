@@ -49,8 +49,11 @@ app.post('/paystack/webhook', express.raw({ type: '*/*', limit: '200kb' }), asyn
     const cust = d.customer && d.customer.customer_code;
     if (!cust) return;
     if (ev.event === 'charge.success' && d.plan && d.plan.plan_code) {
-      const r = await pool.query("UPDATE vendor_subscriptions SET level = 'pro', status = 'active', next_billing = (CURRENT_DATE + 30), updated_at = now() WHERE paystack_customer = $1 RETURNING demo_id", [cust]);
-      if (r.rows[0] && d.reference) await pool.query('INSERT INTO vendor_subscription_payments (demo_id, reference, amount_naira, is_test) VALUES ($1,$2,$3,$4) ON CONFLICT (reference) DO NOTHING', [r.rows[0].demo_id, String(d.reference), Math.round((d.amount || 0) / 100), d.domain !== 'live']);
+      const r = await pool.query("UPDATE vendor_subscriptions SET level = 'pro', status = 'active', next_billing = (CURRENT_DATE + 30), updated_at = now() WHERE paystack_customer = $1 RETURNING demo_id, next_billing", [cust]);
+      if (r.rows[0] && d.reference) {
+        const ins = await pool.query('INSERT INTO vendor_subscription_payments (demo_id, reference, amount_naira, is_test) VALUES ($1,$2,$3,$4) ON CONFLICT (reference) DO NOTHING RETURNING paid_at', [r.rows[0].demo_id, String(d.reference), Math.round((d.amount || 0) / 100), d.domain !== 'live']);
+        if (ins.rows[0]) await require('./notify').paymentConfirmed({ demoId: r.rows[0].demo_id, ref: String(d.reference), amount: (d.amount || 0) / 100, paidAt: ins.rows[0].paid_at, renewal: r.rows[0].next_billing, isTest: d.domain !== 'live' });
+      }
     } else if (ev.event === 'invoice.payment_failed') {
       await pool.query("UPDATE vendor_subscriptions SET status = 'past_due', updated_at = now() WHERE paystack_customer = $1", [cust]);
     } else if (ev.event === 'subscription.disable' || ev.event === 'subscription.not_renew') {
@@ -146,7 +149,8 @@ app.get('/admin/subscriptions', needAdmin, async (req, res) => {
     const P = require('./plans');
     const subs = (await pool.query('SELECT * FROM vendor_subscriptions ORDER BY created_at DESC LIMIT 500')).rows;
     const pays = (await pool.query("SELECT COALESCE(SUM(amount_naira),0)::int AS total, COALESCE(SUM(amount_naira) FILTER (WHERE paid_at >= date_trunc('month', now())),0)::int AS month, COUNT(*)::int AS n FROM vendor_subscription_payments")).rows[0];
-    res.send(subsPage(subs, pays, P));
+    const notes = (await pool.query('SELECT * FROM vendor_notifications ORDER BY created_at DESC LIMIT 100')).rows;
+    res.send(subsPage(subs, pays, P, notes));
   } catch (e) { console.error(e.message); res.status(500).send(page('Error', '<p>Could not load subscriptions.</p>')); }
 });
 

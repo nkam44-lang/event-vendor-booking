@@ -157,7 +157,7 @@ function adminPage(rows) {
 <script src="/static/admin.js?v=${V}"></script>`);
 }
 
-function subsPage(subs, pays, P) {
+function subsPage(subs, pays, P, notes = []) {
   const lv = subs.map(r => P.levelOf(r));
   const n = k => lv.filter(x => x === k).length;
   const naira = x => '₦' + Math.round(x).toLocaleString('en-NG');
@@ -169,6 +169,9 @@ function subsPage(subs, pays, P) {
 <p><b>${n('trial')}</b> on free trial, <b>${n('free')}</b> on Free, <b>${n('pro')}</b> on Pro.</p>
 <p>Subscription income: <b>${naira(pays.month)}</b> this month, <b>${naira(pays.total)}</b> in all, from ${pays.n} payments.</p>
 <div class="scroll"><table><thead><tr><th>Started</th><th>Vendor</th><th>Level</th><th>Status</th><th>Trial ends</th><th>Next payment</th><th>Data</th></tr></thead><tbody>${rows || '<tr><td colspan="7">None yet.</td></tr>'}</tbody></table></div>
+<h2>Payment confirmations sent to vendors</h2>
+<p class="small">Each verified payment gets one email and, if the vendor gave a phone, one SMS. "Preview" means it was saved here but not sent, because sending isn't switched on or it was a test payment.</p>
+<div class="scroll"><table><thead><tr><th>Date</th><th>Channel</th><th>To</th><th>Status</th><th>Message</th></tr></thead><tbody>${notes.map(n => `<tr><td>${esc(d(n.created_at))}</td><td>${n.channel === 'sms' ? 'SMS' : 'Email'}</td><td>${esc(n.to_addr)}</td><td>${esc(n.status === 'preview' ? 'Preview, not sent' : n.status === 'sent' ? 'Sent' : 'Failed')}</td><td><details><summary>${esc(n.subject || n.body.slice(0, 60) + '…')}</summary><pre class="msg">${esc(n.body)}</pre></details></td></tr>`).join('') || '<tr><td colspan="5">None yet.</td></tr>'}</tbody></table></div>
 <p><a href="/admin">Back to sign-ups</a></p>
 </section>`);
 }
