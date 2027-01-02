@@ -30,7 +30,7 @@ function levelOf(rec) {
   if (!rec) return 'free';
   if (rec.level === 'pro' && rec.next_billing) {
     const until = new Date(new Date(rec.next_billing).getTime() + (rec.status === 'active' ? 3 * 864e5 : 0)); // 3 days' grace for a late renewal
-    if ((rec.status === 'active' || rec.status === 'cancelled') && until >= today()) return 'pro';
+    if ((rec.status === 'active' || rec.status === 'cancelled' || rec.status === 'prepaid') && until >= today()) return 'pro';
   }
   if (rec.trial_ends && new Date(rec.trial_ends) >= today()) return 'trial';
   return 'free';

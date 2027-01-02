@@ -44,7 +44,12 @@ async function paystack(path, opts = {}) {
   return j.data;
 }
 
-async function startDeposit({ email, amountNaira, callbackUrl, meta }) {
+// Payment ways shown on Paystack's checkout. Money settles to the payout
+// account set in the Paystack dashboard (or the vendor's subaccount for deposits).
+const CHANNELS = { card: ['card'], bank_transfer: ['bank_transfer'] };
+const channelsFor = how => CHANNELS[how] || ['card', 'bank_transfer'];
+
+async function startDeposit({ email, amountNaira, callbackUrl, meta, how }) {
   const s = status();
   if (!s.paystack) throw new Error('Payments are not switched on.');
   const body = {
@@ -53,7 +58,8 @@ async function startDeposit({ email, amountNaira, callbackUrl, meta }) {
     currency: 'NGN',
     reference: 'dep_' + crypto.randomBytes(9).toString('hex'),
     callback_url: callbackUrl,
-    metadata: { purpose: 'event deposit', test_mode: s.test, ...meta }
+    channels: channelsFor(how),
+    metadata: { purpose: 'event deposit', pay_by: how || 'any', test_mode: s.test, ...meta }
   };
   if (SUBACCOUNT) { body.subaccount = SUBACCOUNT; body.bearer = 'subaccount'; }
   const d = await paystack('/transaction/initialize', { method: 'POST', body: JSON.stringify(body) });
@@ -74,14 +80,21 @@ function subStatus() {
 }
 
 // Pro subscription paid to the app owner (not to a vendor subaccount).
-async function startSubscription({ email, callbackUrl, demoId }) {
-  if (!subStatus().subscriptions) throw new Error('Subscriptions are not switched on.');
+// Debit card: a monthly Paystack plan that renews by itself.
+// Bank transfer: one month paid once (transfers can't renew automatically).
+async function startSubscription({ email, callbackUrl, demoId, how, monthPriceNaira }) {
+  const st = subStatus();
+  const byTransfer = how === 'bank_transfer';
+  if (byTransfer ? !st.paystack : !st.subscriptions) throw new Error('Subscriptions are not switched on.');
   const body = {
-    email, plan: PLAN, amount: 100, // Paystack uses the plan's own amount
+    email,
     reference: 'sub_' + crypto.randomBytes(9).toString('hex'),
     callback_url: callbackUrl,
-    metadata: { purpose: 'vendor pro subscription', demo_id: demoId, test_mode: status().test }
+    channels: byTransfer ? ['bank_transfer'] : ['card'],
+    metadata: { purpose: 'vendor pro subscription', kind: byTransfer ? 'one_month' : 'monthly_plan', demo_id: demoId, test_mode: status().test }
   };
+  if (byTransfer) body.amount = Math.round(monthPriceNaira * 100);
+  else { body.plan = PLAN; body.amount = 100; } // Paystack uses the plan's own amount
   const d = await paystack('/transaction/initialize', { method: 'POST', body: JSON.stringify(body) });
   return d.authorization_url;
 }

@@ -14,6 +14,9 @@ Payments are off until you set them. Get NCC clearance before you accept any rea
 - `VENDOR_PAYMENT_LINK`: optional `https://` link to the vendor's own payment page (for example a Paystack or Flutterwave payment page). Used as a second way to pay, or alone if no Paystack key is set.
 - `PUBLIC_URL`: optional, the page's public address, for the return link after payment.
 
+### Payment options
+Customers and vendors choose **Debit card** or **Bank transfer**, both through Paystack's checkout. Money settles to the payout (settlement) bank account set in the Paystack dashboard; customer deposits settle to the vendor's subaccount. No bank account details are stored in this code. A Pro subscription paid by debit card renews monthly; by bank transfer it covers one month, and the vendor pays again to extend it.
+
 ### Vendor subscriptions to you (vendor demo)
 Levels: **Free** (booking page and a few quotes a month), **Free trial** (every Pro tool for a set number of days, no card, nothing charged when it ends; it falls back to Free), **Pro** (every tool, unlimited quotes). Access is checked on the server for every tool.
 - `TRIAL_DAYS` (default 30), `PRO_PRICE_NAIRA` (default 7500, shown on screens; the charge itself comes from your Paystack plan), `FREE_QUOTES_PER_MONTH` (default 3).

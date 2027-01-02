@@ -49,7 +49,8 @@ Then open http://localhost:3000. SSL is skipped for `localhost` or `sslmode=disa
 - Check tool access on the server with `plans.can()` for every vendor tool route, not just in the page.
 - The free trial needs no card and never charges automatically; when it ends the vendor falls back to Free.
 - Don't promise a launch date, and don't create real vendor accounts or sign vendors up during the demand test. Rows from the vendor demo are marked `is_test`.
-- Never commit secrets, connection strings or keys. The repo is public.
+- Never commit secrets, connection strings, keys or bank account details. The repo is public. Payouts go to the settlement account set in the Paystack dashboard.
+- Payment options are Paystack channels: `card` and `bank_transfer`. A card subscription uses the Paystack plan and renews; a bank transfer pays one month (status `prepaid`).
 - Escape all user-supplied text in HTML with `esc()`; keep the CSV export's protection against spreadsheet formulas.
 - The customer demo must not save customer details.
 - Payment confirmations go out only after a verified payment, once per payment (unique on reference and channel), never for test payments, and only when `NOTIFY_LIVE=true`.

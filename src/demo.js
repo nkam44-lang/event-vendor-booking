@@ -120,9 +120,13 @@ function payBlock(v, deposit, qs) {
   if (st.paystack) {
     return `${st.test ? '<p class="testpay">Test payments only. Use Paystack test cards; no real money moves.</p>' : ''}
 <form method="post" action="/demo/pay">${hiddenFields(v)}
+<fieldset class="field"><legend class="lab">How would you like to pay?</legend><div class="pills">
+<label class="pill"><input type="radio" name="how" value="card" checked><span>Debit card</span></label>
+<label class="pill"><input type="radio" name="how" value="bank_transfer"><span>Bank transfer</span></label>
+</div></fieldset>
 <label class="check"><input type="checkbox" name="agree" value="yes" required><span>I accept the quote and these terms</span></label>
 <button type="submit">Pay ${naira(deposit)} deposit</button></form>
-<p class="small center">Card, bank transfer or USSD through Paystack. The deposit goes to the vendor's own account.</p>
+<p class="small center">Payments go through Paystack. The deposit goes to the vendor's own account.</p>
 ${st.link ? `<p class="small center">Or <a href="${esc(st.link)}" target="_blank" rel="noopener">pay on the vendor's own payment page</a>.</p>` : ''}${preview}`;
   }
   if (st.link) {
@@ -143,7 +147,9 @@ router.post('/pay', async (req, res) => {
   const deposit = Math.round(total / 2);
   try {
     const base = (process.env.PUBLIC_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+    const how = req.body.how === 'bank_transfer' ? 'bank_transfer' : 'card';
     const url = await pay.startDeposit({
+      how,
       email: v.cemail, amountNaira: deposit, callbackUrl: base + '/demo/paid',
       meta: { vendor: VENDOR.name, event_date: v.date, event_type: v.type, guests: v.guests, total_naira: total, customer_name: v.cname, customer_phone: v.cphone }
     });
