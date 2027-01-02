@@ -19,7 +19,7 @@ Customers and vendors choose **Debit card** or **Bank transfer**, both through P
 
 ### Vendor subscriptions to you (vendor demo)
 Levels: **Free** (booking page and a few quotes a month), **Free trial** (every Pro tool for a set number of days, no card, nothing charged when it ends; it falls back to Free), **Pro** (every tool, unlimited quotes). Access is checked on the server for every tool.
-- `TRIAL_DAYS` (default 30), `PRO_PRICE_NAIRA` (default 7500, shown on screens; the charge itself comes from your Paystack plan), `FREE_QUOTES_PER_MONTH` (default 3).
+- `TRIAL_DAYS` (default 30), `PRO_PRICE_NAIRA` (default 5000, shown on screens and charged for a one-month bank transfer; a debit card subscription charges your Paystack plan's own amount, so set that plan to N5,000 a month), `FREE_QUOTES_PER_MONTH` (default 3).
 - `PAYSTACK_PRO_PLAN_CODE`: the `PLN_...` code of a monthly plan you make in your Paystack dashboard at the same price. Subscriptions stay off until this and `PAYSTACK_SECRET_KEY` are set, and live charges stay off unless `PAYMENTS_LIVE=true`.
 - In Paystack, set the webhook URL to `<your page address>/paystack/webhook` so renewals, failed payments and cancellations update the records.
 - `SESSION_SECRET`: optional, signs the vendor demo cookie.

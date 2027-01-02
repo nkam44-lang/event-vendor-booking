@@ -37,7 +37,7 @@ Then open http://localhost:3000. SSL is skipped for `localhost` or `sslmode=disa
 - `PAYSTACK_PRO_PLAN_CODE`: `PLN_...` code of the monthly Pro plan in Paystack.
 - `VENDOR_PAYSTACK_SUBACCOUNT`: `ACCT_...` subaccount so customer deposits settle to the vendor's bank.
 - `VENDOR_PAYMENT_LINK`: optional https link to the vendor's own payment page.
-- `TRIAL_DAYS` (default 30), `PRO_PRICE_NAIRA` (default 7500), `FREE_QUOTES_PER_MONTH` (default 3).
+- `TRIAL_DAYS` (default 30), `PRO_PRICE_NAIRA` (default 5000, N5,000 a month; the Paystack plan behind `PAYSTACK_PRO_PLAN_CODE` must be set to the same amount), `FREE_QUOTES_PER_MONTH` (default 3).
 - `NOTIFY_LIVE` (keep `false` while testing), `RESEND_API_KEY`, `MAIL_FROM` (email via Resend), `TERMII_API_KEY`, `TERMII_SENDER_ID` (SMS via Termii), `APP_NAME`, `OWNER_NAME`, `SUPPORT_PHONE`: payment confirmation messages (`src/notify.js`).
 - `PUBLIC_URL`: optional public address for payment return links. `SESSION_SECRET`: optional, signs the vendor demo cookie.
 

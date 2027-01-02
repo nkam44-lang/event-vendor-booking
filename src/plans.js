@@ -2,7 +2,7 @@
 const num = (v, d) => { const n = parseInt(v, 10); return Number.isFinite(n) && n >= 0 ? n : d; };
 
 const TRIAL_DAYS = num(process.env.TRIAL_DAYS, 30);
-const PRO_PRICE = num(process.env.PRO_PRICE_NAIRA, 7500);
+const PRO_PRICE = num(process.env.PRO_PRICE_NAIRA, 5000);
 const FREE_QUOTES = num(process.env.FREE_QUOTES_PER_MONTH, 3);
 
 const TOOLS = [

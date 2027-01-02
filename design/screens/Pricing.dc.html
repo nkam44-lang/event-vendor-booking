@@ -31,7 +31,7 @@ class Component extends DCLogic {
   renderVals() {
     const { y, s } = this.state;
     const l = [['Free', '₦0', '₦0', 'Booking page and up to 3 quotes a month', '₦1,000 for each paid booking'],
-      ['Pro', '₦7,500', '₦75,000', 'Unlimited quotes, deposits, calendar and automatic reminders', 'No fee per booking'],
+      ['Pro', '₦5,000', '₦50,000', 'Unlimited quotes, deposits, calendar and automatic reminders', 'No fee per booking'],
       ['Team', '₦20,000', '₦200,000', 'Everything in Pro, plus staff logins, profit tracking and several events a day', 'No fee per booking']];
     return { cta: s ? 'Continue with ' + l[s][0] + ', ' + l[s][y ? 2 : 1] : 'Continue with Free',
       terms: ['Monthly', 'Yearly, 2 months free'].map((n, i) => ({ n, on: y === !!i, bg: y === !!i ? '#23308f' : 'transparent', ink: y === !!i ? '#ffffff' : '#23308f', tap: () => this.setState({ y: !!i }) })),
