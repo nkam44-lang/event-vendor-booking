@@ -22,7 +22,7 @@ function page(title, body, current) {
 <header class="top"><div class="wrap"><span class="brand">Event vendor app</span><span class="tag">Port Harcourt</span></div>
 <nav class="wrap tabs" aria-label="Views"><a href="/">Vendor sign-up</a><a href="/customer">Customer view</a></nav></header>
 <main class="wrap">${body}</main>
-<footer class="wrap foot">This app is not live yet. Nothing here costs money, and signing up does not create an account.</footer>
+<footer class="wrap foot">This app is not live yet. Nothing here costs money, and signing up does not create an account. <a href="/privacy">Privacy notice</a></footer>
 </body>
 </html>`;
 }
@@ -83,7 +83,7 @@ ${field('events_other', 'Other events you serve', v.events_other, e.events_other
 <textarea name="helps_most" rows="4" maxlength="1500">${esc(v.helps_most)}</textarea>
 <span class="hint">For example: chasing deposits, double bookings, clients who forget the date.</span></label>
 <label class="check"><input type="checkbox" name="open_to_chat" value="yes"${v.open_to_chat ? ' checked' : ''}><span>I'm happy to have a 15-minute chat about how I handle bookings.</span></label>
-<label class="check${e.consent ? ' bad' : ''}"><input type="checkbox" name="consent" value="yes"${v.consent ? ' checked' : ''}><span>You can contact me about this app test. My details are used only for that and are not shared.</span></label>
+<label class="check${e.consent ? ' bad' : ''}"><input type="checkbox" name="consent" value="yes"${v.consent ? ' checked' : ''}><span>You can contact me about this app test. My details are used only for that and are never sold. <a href="/privacy" target="_blank">How my details are used</a></span></label>
 ${e.consent ? `<span class="err">${esc(e.consent)}</span>` : ''}
 <label class="hp" aria-hidden="true">Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
 <button type="submit">Send my details</button>
@@ -176,4 +176,75 @@ function subsPage(subs, pays, P, notes = []) {
 </section>`);
 }
 
-module.exports = { page, formPage, thanksPage, adminPage, subsPage, esc };
+
+// Privacy notice, written with the Nigeria Data Protection Act 2023 in mind.
+// OPERATOR_NAME and PRIVACY_EMAIL are set on the host; until then, marked placeholders show.
+function privacyPage() {
+  const op = process.env.OPERATOR_NAME ? esc(process.env.OPERATOR_NAME) : '<mark>[Operator name: to be filled in]</mark>';
+  const mail = process.env.PRIVACY_EMAIL ? `<a href="mailto:${esc(process.env.PRIVACY_EMAIL)}">${esc(process.env.PRIVACY_EMAIL)}</a>` : '<mark>[Contact email: to be filled in]</mark>';
+  const body = `<article class="card prose">
+<h1>Privacy notice</h1>
+<p class="small">Last updated 2 January 2027. This notice explains how the Event vendor app handles personal details, in line with the Nigeria Data Protection Act 2023.</p>
+
+<h2>Who runs this app</h2>
+<p>The Event vendor app is run by ${op}, Port Harcourt, Rivers State, Nigeria. For anything about your details, email ${mail}.</p>
+
+<h2>What we collect</h2>
+<p><b>From vendors who register:</b> your name, business name, what you do, phone number, WhatsApp number, email, Instagram handle, how you'd like to be contacted, the events you serve, anything you tell us about your business, and whether you're happy to have a chat.</p>
+<p><b>From vendors who subscribe:</b> your business name, the email and phone number for receipts, your plan, and a record of each payment (amount, date and payment reference).</p>
+<p><b>From customers who request a quote:</b> your name, phone number and email, your event date, time, venue, guest count, the services you need, and any allergies or special requests you write down.</p>
+<p><b>When you pay:</b> card and bank details are entered on Paystack's pages, not ours. We never see or keep your card number or bank login. Paystack tells us only whether the payment went through.</p>
+<p>We also keep a basic record of requests to our server (such as time and internet address) to keep the app secure and stop abuse.</p>
+
+<h2>Why we use it</h2>
+<ul>
+<li>To contact vendors about testing the app, with their consent.</li>
+<li>To send customers their quote, deposit confirmation and reminders, which is needed to provide the service they asked for.</li>
+<li>To run vendor subscriptions and send payment receipts.</li>
+<li>To keep records we're required to keep by law, such as payment records.</li>
+<li>To keep the app working and secure.</li>
+</ul>
+<p>Allergies you mention are used only so the vendor can prepare safely. Please share only what the vendor needs.</p>
+
+<h2>Who we share it with</h2>
+<p>We don't sell your details. We share them only with:</p>
+<ul>
+<li><b>The vendor you book:</b> customers' request details go to that vendor so they can quote and serve the event.</li>
+<li><b>Paystack:</b> to take deposits and subscription payments.</li>
+<li><b>Our email and SMS providers:</b> to send quotes, receipts and reminders.</li>
+<li><b>Our hosting and database providers:</b> the app runs on Render and its database is kept with Neon.</li>
+<li><b>Authorities:</b> only where the law requires it.</li>
+</ul>
+
+<h2>Where it's stored</h2>
+<p>Some of these providers keep data on servers outside Nigeria, including in the European Union and the United States. Where that happens, we rely on those providers' own data protection terms and keep what we send them to what's needed.</p>
+
+<h2>How long we keep it</h2>
+<ul>
+<li>Vendor sign-up details: until the app test ends or you ask us to delete them, and no longer than 2 years after our last contact with you.</li>
+<li>Customer quote and booking details: for as long as the booking is active, then up to 2 years.</li>
+<li>Payment records: for as long as Nigerian tax and accounting law requires.</li>
+</ul>
+<p>The customer demo on this site saves nothing you type.</p>
+
+<h2>Your rights</h2>
+<p>Under the Nigeria Data Protection Act 2023 you can ask us to:</p>
+<ul>
+<li>tell you what details we hold about you and give you a copy;</li>
+<li>correct details that are wrong;</li>
+<li>delete your details;</li>
+<li>stop or limit how we use them, or object to a use;</li>
+<li>send your details to you in a format you can move elsewhere.</li>
+</ul>
+<p>You can also withdraw your consent to being contacted at any time. To do any of these, email ${mail}. We'll reply within 30 days. If you're not happy with our answer, you can complain to the Nigeria Data Protection Commission.</p>
+
+<h2>Keeping it safe</h2>
+<p>Connections to the app are encrypted, the owner's view is password-protected, and only the people who run the app, and the providers above for their part, can see your details.</p>
+
+<h2>Changes</h2>
+<p>If we change this notice, we'll update the date at the top.</p>
+</article>`;
+  return page('Privacy notice', body);
+}
+
+module.exports = { page, formPage, thanksPage, adminPage, subsPage, privacyPage, esc };

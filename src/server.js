@@ -4,7 +4,7 @@ const path = require('path');
 const { pool, init } = require('./db');
 const EVENT_GROUPS = require('./events');
 const ALL_EVENTS = new Set(EVENT_GROUPS.flatMap(g => g[1]));
-const { page, formPage, thanksPage, adminPage, subsPage } = require('./views');
+const { page, formPage, thanksPage, adminPage, subsPage, privacyPage } = require('./views');
 
 const app = express();
 app.disable('x-powered-by');
@@ -61,6 +61,7 @@ app.post('/paystack/webhook', express.raw({ type: '*/*', limit: '200kb' }), asyn
     }
   } catch (e) { console.error('Webhook:', e.message); }
 });
+app.get('/privacy', (req, res) => res.send(privacyPage()));
 app.get('/healthz', (req, res) => res.type('text').send('ok'));
 
 app.get('/', (req, res) => res.send(formPage({ values: {}, errors: {} })));

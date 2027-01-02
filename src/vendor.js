@@ -148,7 +148,7 @@ ${st.subscriptions ? '<label class="pill"><input type="radio" name="how" value="
 <label class="pill"><input type="radio" name="how" value="bank_transfer"${st.subscriptions ? '' : ' checked'}><span>Bank transfer, one month</span></label>
 </div></fieldset>
 <button type="submit">Subscribe to Pro, ${naira(P.PRO_PRICE)} a month</button></form>
-<p class="small">Payments go through Paystack. With a debit card, Pro renews each month until you cancel. With a bank transfer, you pay for one month at a time.</p>`;
+<p class="small">Payments go through Paystack. With a debit card, Pro renews each month until you cancel. With a bank transfer, you pay for one month at a time. <a href="/privacy" target="_blank">Privacy notice</a></p>`;
   } else {
     action = `<button type="button" disabled class="off">Subscribe to Pro, ${naira(P.PRO_PRICE)} a month</button><p class="small center">Subscriptions aren't switched on yet. Nothing can be charged.</p>`;
   }

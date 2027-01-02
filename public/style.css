@@ -78,3 +78,5 @@ button.ghost{background:var(--pale);color:var(--indigo)}
 .freetag{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:999px;background:#dff3ea;color:#0f5137;font-weight:700;font-size:13px;white-space:nowrap}
 #vendor-tools form{margin:12px 0}
 pre.msg{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--pale);border-radius:10px;padding:10px;margin:6px 0}
+.prose h2{font-size:18px;margin:22px 0 6px}.prose ul{padding-left:20px}.prose li{margin:4px 0}.prose mark{background:#fff3c4;padding:0 3px}
+.foot a{color:inherit}

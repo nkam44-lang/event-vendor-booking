@@ -31,6 +31,7 @@ After a Pro payment is verified (on return from Paystack or by a signed webhook)
 - `RESEND_API_KEY`, `MAIL_FROM`: email through Resend (resend.com). `MAIL_FROM` must be an address on a domain you verify there.
 - `TERMII_API_KEY`, `TERMII_SENDER_ID`: SMS through Termii (termii.com), a Nigerian SMS service. The sender ID needs Termii's approval.
 - `APP_NAME` (default "Event vendor app"), `OWNER_NAME` (sign-off), `SUPPORT_PHONE` (WhatsApp number shown in the email).
+- `OPERATOR_NAME` and `PRIVACY_EMAIL`: who runs the app and where people ask about their details. Shown on the privacy notice at `/privacy`; until set, it shows marked placeholders. The notice is a starting draft written with the Nigeria Data Protection Act 2023 in mind, not legal advice.
 
 ## Pages
 - `/` sign-up form

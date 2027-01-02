@@ -73,7 +73,7 @@ ${v.date && !err ? '<p class="ok">This date is free (sample)</p>' : ''}
 <label class="field"><span class="lab">Your name</span><input type="text" name="cname" maxlength="120" value="${esc(v.cname || '')}" autocomplete="name" required></label>
 <div class="row2"><label class="field"><span class="lab">Phone number</span><input type="tel" name="cphone" maxlength="40" value="${esc(v.cphone || '')}" autocomplete="tel" inputmode="tel" placeholder="0803 123 4567" required></label>
 <label class="field"><span class="lab">Email</span><input type="email" name="cemail" maxlength="160" value="${esc(v.cemail || '')}" autocomplete="email" placeholder="you@example.com" required></label></div>
-<p class="small">The vendor uses these to send your quote and reminders. In this demo they're only shown back to you and never saved.</p>
+<p class="small">The vendor uses these to send your quote and reminders. In this demo they're only shown back to you and never saved. <a href="/privacy" target="_blank">Privacy notice</a></p>
 <button type="submit">Send request</button>
 </form>
 ${back('/demo', 'Back to the booking page')}`);
